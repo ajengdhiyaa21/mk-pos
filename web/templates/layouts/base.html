@@ -1,0 +1,32 @@
+{{define "base"}}<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} · MK POS</title>
+  <link rel="icon" href="/static/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/static/css/app.css?v={{.AssetVersion}}">
+</head>
+<body class="min-h-screen bg-[#f7f8fa] text-slate-800" data-page="{{.Key}}">
+  <div class="min-h-screen text-slate-800">
+    <div class="flex min-h-screen">
+      {{template "sidebar" .}}
+      <div class="min-w-0 flex-1">
+        {{template "header" .}}
+        <main class="mx-auto max-w-[1440px] p-4 lg:p-6" id="app-main">
+          {{block "content" .}}{{end}}
+        </main>
+      </div>
+    </div>
+  </div>
+  <div id="toast-root" aria-live="polite"></div>
+  <div id="overlay-root"></div>
+  {{block "templates" .}}{{end}}
+  {{block "data" .}}{{end}}
+  <script type="module" src="/static/js/app.js?v={{.AssetVersion}}"></script>
+</body>
+</html>
+{{end}}
