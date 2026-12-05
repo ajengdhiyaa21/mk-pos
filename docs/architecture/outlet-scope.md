@@ -1,0 +1,40 @@
+# Outlet Scope
+
+## Confirmed model
+
+- Each account has exactly one assigned outlet.
+- Assignment is controlled by an authorized Admin.
+- The user cannot change the assignment or switch active outlets.
+- Role names do not include outlet names.
+- Management may receive cross-outlet reporting scope through permission,
+  without receiving transaction authority in other outlets.
+
+## Separate concepts
+
+```text
+User account → Employee identity → Roles → Effective permissions
+                         ↓
+                One outlet assignment
+                         ↓
+                  Session context
+```
+
+Reporting scope is separate from transaction outlet assignment. A service must
+check both the requested resource and the user's permitted scope.
+
+Batch 1A `Authorize` reuses assignment validation for the assigned outlet and
+also validates that the requested outlet map key matches `Outlet.ID`. The
+`HasOutletScope` helper is intentionally a pure assigned-ID predicate; callers
+that have a catalog must validate the catalog entry before using it for
+authorization.
+
+Reporting coverage remains a simulation boundary. The current evaluator can
+represent reporting permission scope, but the exact Management reporting
+dataset scope is not a production data-access policy and remains an integration
+decision for a later batch.
+
+## Session invalidation
+
+An assignment change must create an audit event and invalidate or refresh the
+affected session. The exact mechanism is Recommended and must be finalized
+when the API contract is designed.
