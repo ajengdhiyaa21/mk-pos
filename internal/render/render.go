@@ -68,3 +68,22 @@ func (r *Renderer) HTML(c *gin.Context, status int, page string, data gin.H) {
 	}
 	c.Data(status, "text/html; charset=utf-8", buf.Bytes())
 }
+
+func (r *Renderer) AuthHTML(c *gin.Context, status int, page string, data gin.H) {
+	files := []string{"templates/layouts/auth.html", path.Join("templates/pages/auth", page+".html")}
+	t, err := template.ParseFS(r.fsys, files...)
+	if err != nil {
+		c.String(http.StatusInternalServerError, "Terjadi kesalahan internal")
+		return
+	}
+	if data == nil {
+		data = gin.H{}
+	}
+	data["AssetVersion"] = r.assetVersion
+	var buf bytes.Buffer
+	if err := t.ExecuteTemplate(&buf, "auth", data); err != nil {
+		c.String(http.StatusInternalServerError, "Terjadi kesalahan internal")
+		return
+	}
+	c.Data(status, "text/html; charset=utf-8", buf.Bytes())
+}

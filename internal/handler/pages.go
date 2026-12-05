@@ -12,13 +12,16 @@ import (
 	"mk-pos/internal/render"
 )
 
-type Handler struct{ R *render.Renderer }
+type Handler struct {
+	R           *render.Renderer
+	LogoutToken func(*gin.Context) string
+}
 
 // Page membuat handler untuk halaman statis (tanpa data dinamis).
 func (h *Handler) Page(key, title, location, active string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		h.R.HTML(c, http.StatusOK, key, gin.H{
-			"Key": key, "Title": title, "Breadcrumb": title, "Location": location, "Active": active,
+			"Key": key, "Title": title, "Breadcrumb": title, "Location": location, "Active": active, "LogoutToken": h.logoutToken(c),
 		})
 	}
 }
@@ -33,7 +36,14 @@ func (h *Handler) POS(title, location, active string) gin.HandlerFunc {
 		}
 		h.R.HTML(c, http.StatusOK, "pos", gin.H{
 			"Key": "pos", "Title": title, "Breadcrumb": title, "Location": location, "Active": active,
-			"ProductsJSON": template.JS(raw),
+			"ProductsJSON": template.JS(raw), "LogoutToken": h.logoutToken(c),
 		})
 	}
+}
+
+func (h *Handler) logoutToken(c *gin.Context) string {
+	if h != nil && h.LogoutToken != nil {
+		return h.LogoutToken(c)
+	}
+	return ""
 }

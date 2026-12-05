@@ -8,8 +8,9 @@ import (
 )
 
 func main() {
-	dev := os.Getenv("APP_ENV") != "production"
-	addr := ":" + envOr("PORT", "8080")
+	dev := os.Getenv("APP_ENV") == "development"
+	authEnabled := dev && os.Getenv("MKPOS_DEV_AUTH_ENABLED") == "true"
+	addr := bindAddress(dev, authEnabled, envOr("PORT", "8080"))
 
 	r, err := router.New(dev)
 	if err != nil {
@@ -19,6 +20,13 @@ func main() {
 	if err := r.Run(addr); err != nil {
 		log.Fatal(err)
 	}
+}
+
+func bindAddress(dev, authEnabled bool, port string) string {
+	if dev && authEnabled {
+		return "127.0.0.1:" + port
+	}
+	return ":" + port
 }
 
 func envOr(k, def string) string {
