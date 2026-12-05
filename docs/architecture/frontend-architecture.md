@@ -16,6 +16,7 @@ Template/page → page state → service interface → mock service / API adapte
 
 - `internal/domain/`: Go domain models and status/value types.
 - `internal/service/`: service interfaces and mock implementations.
+- `internal/app/`: application dependency composition using explicit interface injection.
 - `internal/validation/`: master-data and domain input validation.
 - `internal/authorization/`: default-deny permission and scope evaluation.
 - `internal/validation/`: domain input validation.
@@ -37,3 +38,10 @@ product lookup. Its mock implementation is not an HTTP endpoint, production
 authorization boundary, or database replacement yet. Free-text item references
 remain reference values and do not create product records; operational-item
 category and unit validation remains deferred to later transaction batches.
+
+Batch 1C adds `app.Dependencies` as a small composition boundary for
+`service.IdentityService` and `service.MasterDataService`. It accepts interface
+implementations, rejects nil and typed-nil required dependencies, and does not
+select concrete mocks or create a global service locator. Batch 2/3 may receive
+this boundary for session/login preparation without changing the existing
+router or frontend behavior.

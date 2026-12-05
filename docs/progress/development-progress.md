@@ -132,3 +132,39 @@ Findings and resolutions:
 Outstanding decisions remain: unknown category-code governance, product code
 normalization/case sensitivity, constructor error handling at the Batch 1C
 service boundary, and the missing company outlet master/routing source.
+
+## Batch 1C — Service Integration Foundation
+
+Status: APPROVED; implemented and pending Git checkpoint verification.
+
+- Added a minimal `app.Dependencies` composition boundary using explicit
+  constructor injection for the existing IdentityService and MasterDataService
+  interfaces.
+- Nil and typed-nil required dependencies fail with `app.ErrMissingDependency`
+  and no partial dependency object is returned.
+- Alternative interface implementations can be injected without importing the
+  concrete mock package.
+- Existing mock constructor behavior remains unchanged; dynamic repository
+  constructor error handling remains a future integration consideration.
+- No router, handler, frontend, authorization, permission, role, business-rule,
+  API endpoint, database, login, or session behavior was changed.
+
+Batch 2 session and Batch 3 login remain unimplemented. Requirement Analysis,
+SRS, and company outlet master/routing sources remain Missing source/TBD.
+
+Batch 1 completion:
+
+- Batch 1A, Batch 1A.1, Batch 1B, Batch 1B.1, and Batch 1C are approved or
+  approved with limitations; the complete Batch 1 foundation is ready for
+  checkpoint review.
+- Batch 1C verification evidence: full Go test suite, focused composition and
+  regression tests, vet, build, gofmt, diff, and whitespace checks are recorded
+  from the implementation run.
+- Batch 1C integration considerations for Batch 2 remain non-implemented:
+  router/composition root does not yet use `app.Dependencies`; dependencies
+  should not be mutated after application initialization; constructor
+  validation does not replace service initialization validation; and
+  IdentityService still needs read-only lookup evaluation for employee, role,
+  permission, and assigned outlet.
+- Production authentication and session security are not implemented.
+- Batch 2 has not started.
