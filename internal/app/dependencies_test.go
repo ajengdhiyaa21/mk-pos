@@ -6,11 +6,19 @@ import (
 	"testing"
 
 	"mk-pos/internal/domain"
+	"mk-pos/internal/service"
 )
 
 type fakeIdentity struct{}
 
 func (*fakeIdentity) GetUser(context.Context, string) (domain.User, error) { return domain.User{}, nil }
+func (*fakeIdentity) GetEmployee(context.Context, string) (domain.Employee, error) {
+	return domain.Employee{}, nil
+}
+func (*fakeIdentity) GetRole(context.Context, string) (domain.Role, error) { return domain.Role{}, nil }
+func (*fakeIdentity) GetPermission(context.Context, string) (domain.Permission, error) {
+	return domain.Permission{}, nil
+}
 func (*fakeIdentity) ListOutlets(context.Context) ([]domain.Outlet, error) { return nil, nil }
 
 type fakeMasterData struct{}
@@ -49,11 +57,8 @@ func TestNewDependenciesRejectsMissingRequiredDependenciesWithoutPartialResult(t
 	masterData := &fakeMasterData{}
 	cases := []struct {
 		name     string
-		identity interface {
-			GetUser(context.Context, string) (domain.User, error)
-			ListOutlets(context.Context) ([]domain.Outlet, error)
-		}
-		master interface {
+		identity service.IdentityService
+		master   interface {
 			ListOutlets(context.Context) ([]domain.Outlet, error)
 			GetOutlet(context.Context, string) (domain.Outlet, error)
 			ListCategories(context.Context) ([]domain.Category, error)
@@ -87,11 +92,8 @@ func TestNewDependenciesRejectsTypedNilDependencies(t *testing.T) {
 	validMasterData := &fakeMasterData{}
 	cases := []struct {
 		name     string
-		identity interface {
-			GetUser(context.Context, string) (domain.User, error)
-			ListOutlets(context.Context) ([]domain.Outlet, error)
-		}
-		master interface {
+		identity service.IdentityService
+		master   interface {
 			ListOutlets(context.Context) ([]domain.Outlet, error)
 			GetOutlet(context.Context, string) (domain.Outlet, error)
 			ListCategories(context.Context) ([]domain.Category, error)

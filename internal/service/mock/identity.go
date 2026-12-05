@@ -2,14 +2,14 @@ package mock
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"sort"
 
 	"mk-pos/internal/domain"
+	"mk-pos/internal/service"
 )
 
-var ErrUserNotFound = errors.New("user not found")
+var ErrUserNotFound = service.ErrUserNotFound
 
 type IdentityService struct {
 	users       map[string]domain.User
@@ -72,10 +72,35 @@ func NewIdentityService() *IdentityService {
 func (s *IdentityService) GetUser(_ context.Context, userID string) (domain.User, error) {
 	user, ok := s.users[userID]
 	if !ok {
-		return domain.User{}, fmt.Errorf("%w: %s", ErrUserNotFound, userID)
+		return domain.User{}, fmt.Errorf("%w: %s", service.ErrUserNotFound, userID)
 	}
 	user.RoleIDs = append([]string(nil), user.RoleIDs...)
 	return user, nil
+}
+
+func (s *IdentityService) GetEmployee(_ context.Context, employeeID string) (domain.Employee, error) {
+	employee, ok := s.employees[employeeID]
+	if !ok || employee.ID != employeeID {
+		return domain.Employee{}, fmt.Errorf("%w: %s", service.ErrEmployeeNotFound, employeeID)
+	}
+	return employee, nil
+}
+
+func (s *IdentityService) GetRole(_ context.Context, roleID string) (domain.Role, error) {
+	role, ok := s.roles[roleID]
+	if !ok || role.ID != roleID {
+		return domain.Role{}, fmt.Errorf("%w: %s", service.ErrRoleNotFound, roleID)
+	}
+	role.PermissionIDs = append([]string(nil), role.PermissionIDs...)
+	return role, nil
+}
+
+func (s *IdentityService) GetPermission(_ context.Context, permissionID string) (domain.Permission, error) {
+	permission, ok := s.permissions[permissionID]
+	if !ok || permission.ID != permissionID {
+		return domain.Permission{}, fmt.Errorf("%w: %s", service.ErrPermissionNotFound, permissionID)
+	}
+	return permission, nil
 }
 
 func (s *IdentityService) ListOutlets(_ context.Context) ([]domain.Outlet, error) {

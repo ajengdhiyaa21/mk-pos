@@ -2,6 +2,7 @@ package mock
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	"mk-pos/internal/domain"
@@ -51,6 +52,31 @@ func TestIdentityServiceImplementsRepositoryReplaceableInterface(t *testing.T) {
 	}
 	if _, err := NewIdentityService().GetUser(context.Background(), "usr-missing"); err == nil {
 		t.Fatal("missing user should return an error")
+	}
+}
+
+func TestIdentityServiceProvidesReadOnlyIdentityLookups(t *testing.T) {
+	store := NewIdentityService()
+	ctx := context.Background()
+	employee, err := store.GetEmployee(ctx, "emp-cashier-mk2")
+	if err != nil || employee.ID != "emp-cashier-mk2" {
+		t.Fatalf("GetEmployee() = %+v, %v", employee, err)
+	}
+	role, err := store.GetRole(ctx, "role-cashier")
+	if err != nil || role.ID != "role-cashier" || len(role.PermissionIDs) != 1 {
+		t.Fatalf("GetRole() = %+v, %v", role, err)
+	}
+	role.PermissionIDs[0] = "mutated"
+	roleAgain, _ := store.GetRole(ctx, "role-cashier")
+	if roleAgain.PermissionIDs[0] == "mutated" {
+		t.Fatal("role permission slice leaked fixture state")
+	}
+	permission, err := store.GetPermission(ctx, "sale.create")
+	if err != nil || permission.ID != "sale.create" {
+		t.Fatalf("GetPermission() = %+v, %v", permission, err)
+	}
+	if _, err := store.GetEmployee(ctx, "missing"); !errors.Is(err, service.ErrEmployeeNotFound) {
+		t.Fatalf("missing employee error = %v", err)
 	}
 }
 
