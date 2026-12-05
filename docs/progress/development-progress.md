@@ -167,11 +167,14 @@ Batch 1 completion:
   IdentityService still needs read-only lookup evaluation for employee, role,
   permission, and assigned outlet.
 - Production authentication and session security are not implemented.
-- Batch 2 has not started.
+- Batch 1A dan Batch 1A.1 telah committed pada `e5fe87e` dan `b348e95`.
+- Batch 1B dan Batch 1B.1 telah committed pada `199be71` dan `7506e1a`.
+- Batch 1C telah committed pada `9ec3c41` dan `f8032c3`.
+- Batch 2 dan Batch 2.1 telah committed pada `3c1b8a3` dan `95795b4`.
 
 ## Batch 2 — Session, Role, Permission & Outlet Access Control
 
-Status: IMPLEMENTED WITH LIMITATIONS; pending review and approval.
+Status: APPROVED WITH LIMITATIONS; committed in `3c1b8a3` and `95795b4`.
 
 - Extended `IdentityService` with read-only employee, role, and permission
   lookups using defensive copies and shared not-found error contracts.
@@ -195,7 +198,7 @@ tests where available.
 
 ## Batch 2.1 — Targeted Session & Middleware Hardening
 
-Status: IMPLEMENTED WITH LIMITATIONS; pending review and checkpoint approval.
+Status: APPROVED WITH LIMITATIONS; committed in `3c1b8a3` and `95795b4`.
 
 - Rejected typed-nil dependencies at the `Application` boundary and prevented
   caller-owned dependency-container mutation from changing application bindings.
@@ -214,3 +217,26 @@ Status: IMPLEMENTED WITH LIMITATIONS; pending review and checkpoint approval.
 
 Known review artifact: `tmp/batch2-review` remains from the previous review and
 was not modified or removed per repository constraints.
+
+## Frontend Environment Preparation
+
+Status: APPROVED WITH LIMITATIONS; pending local environment checkpoint.
+
+- Go `1.26.5`, Node.js `24.18.1`, and npm `11.16.0` tersedia.
+- Existing Tailwind dependencies were installed locally from `package.json`;
+  `package-lock.json` was generated with lockfile version 3 and then verified
+  with `npm ci`.
+- Resolved top-level frontend tools are `@tailwindcss/cli 4.3.5` and
+  `tailwindcss 4.3.5`.
+- `npm run build:css` completed successfully. `web/static/css/app.css` changed
+  only as generated output and remains uncommitted.
+- JavaScript syntax verification with `node --check` passed for all 12 JS
+  files.
+- Python and Playwright are unavailable. Chrome, Edge, and Firefox executable
+  locations were found, but Playwright could not be launched without Python.
+- Managed Codex Security remains unavailable because the local Python runtime
+  is missing.
+- Python and Playwright installation are deferred by explicit user decision.
+- Browser automation has not been tested.
+- Batch 3A login/logout, authentication, session storage, and route protection
+  have not started.

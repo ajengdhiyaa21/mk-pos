@@ -17,10 +17,28 @@ session re-resolution, typed authentication context validation, empty outlet
 targets, and protected-handler non-execution.
 ## Current baseline
 
-- `go test ./...` is compilation verification only because packages currently
-  contain no test files.
-- Browser testing is blocked until Python/Playwright and a browser are
+- `go test -count=1 ./...` is a functional automated test run for packages
+  containing tests; packages reported as `[no test files]` remain compilation
+  coverage only.
+- Current tested packages include app, authorization, domain, middleware,
+  service, service/mock, session, and validation.
+- Browser testing is blocked until Python and Playwright are available, even
+  though browser executables are installed on the machine.
+
+## Frontend environment preparation
+
+- `npm ci` is the reproducible installation command after the generated
+  `package-lock.json` is retained.
+- `npm run build:css` verifies Tailwind CSS v4 output generation.
+- JavaScript syntax is verified with `node --check` for each `web/static/js/**/*.js`.
+- Local HTTP smoke testing uses `APP_ENV=development PORT=<local-port> go run ./cmd/server`.
+- Playwright browser smoke testing remains Not tested/Blocked until Python,
+  the isolated virtual environment, and Playwright-managed Chromium are
   available.
+- Batch 3A acceptance must combine Go unit tests, Gin `httptest` integration
+  tests, HTTP smoke tests, JavaScript syntax verification, Tailwind build
+  verification, and manual browser acceptance testing by the user.
+- Browser automation and managed Codex Security are not claimed as completed.
 
 ## Incremental strategy
 
