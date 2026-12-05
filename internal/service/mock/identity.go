@@ -56,16 +56,16 @@ func NewIdentityService() *IdentityService {
 	add("usr-multi-role", "out-mk2", domain.AccountStatusActive, "role-management", "role-cashier")
 	add("usr-inactive", "out-mk2", domain.AccountStatusInactive, "role-cashier")
 
+	outletMap, err := newValidatedOutletMap(SimulatedOutlets())
+	if err != nil {
+		panic(err)
+	}
 	return &IdentityService{
 		users:       users,
 		employees:   employees,
 		roles:       roles,
 		permissions: permissions,
-		outlets: map[string]domain.Outlet{
-			"out-mk2": {ID: "out-mk2", Code: "MK2", Name: "Demo Outlet MK2", Type: "center"},
-			"out-mk5": {ID: "out-mk5", Code: "MK5", Name: "Demo Outlet MK5", Type: "center"},
-			"out-mk3": {ID: "out-mk3", Code: "MK3", Name: "Demo Outlet MK3", Type: "source"},
-		},
+		outlets:     outletMap,
 	}
 }
 
