@@ -1,5 +1,23 @@
 # Frontend Architecture
 
+## Batch 2 access-control boundary
+
+**Confirmed:** `app.Application` composes immutable service dependencies and a
+server-side identity resolver through explicit constructor injection. The
+resolver re-reads user, employee, role, permission, account status, and outlet
+data; it does not accept browser-supplied identity.
+
+**Confirmed:** `internal/middleware` provides testable Gin middleware for
+identity resolution, active-account checks, permission checks, and assigned
+outlet checks. Denied requests stop the handler and return generic 401/403/500
+responses.
+
+**Not enforced yet:** existing page routes remain unchanged and are
+`UNPROTECTED / PENDING INTEGRATION` until Batch 3A supplies coordinated login
+and trusted session handling. This is not a production security claim.
+
+**Denied:** query parameters, public headers, localStorage, unsigned cookies,
+automatic demo login, and client-side role/outlet selection as authority.
 ## Boundary
 
 Keep Go, Gin, server-rendered HTML, Tailwind CSS v4, and vanilla ES modules.

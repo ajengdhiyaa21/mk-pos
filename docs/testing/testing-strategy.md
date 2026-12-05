@@ -1,5 +1,20 @@
 # Testing Strategy
 
+## Batch 2
+
+Batch 2 uses Go unit tests and isolated Gin `httptest` routers. Coverage
+includes identity re-resolution, inactive and invalid identities, trusted
+session absence, defensive copies, permission/outlet enforcement, generic HTTP
+errors, and handler non-execution after denial. Browser testing is not claimed.
+
+Existing routes are not middleware-integrated in this batch; their pending
+integration is documented and must be tested in Batch 3A with login/session
+flow and browser coverage when the environment supports it.
+
+Batch 2.1 adds focused tests for typed-nil application dependencies, ownership
+of dependency bindings, invalid identity references, unexpected service errors,
+session re-resolution, typed authentication context validation, empty outlet
+targets, and protected-handler non-execution.
 ## Current baseline
 
 - `go test ./...` is compilation verification only because packages currently

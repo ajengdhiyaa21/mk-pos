@@ -1,5 +1,14 @@
 # Outlet Scope
 
+## Batch 2 session and middleware boundary
+
+The resolved session context contains one server-validated assigned outlet.
+Middleware passes the requested outlet to the existing authorization evaluator;
+it never accepts outlet authority from the browser. Cross-outlet operational
+requests are denied. Reporting scope is not converted into transaction scope.
+
+Existing routes do not yet enforce this policy and remain **UNPROTECTED /
+PENDING INTEGRATION** until Batch 3A.
 ## Confirmed model
 
 - Each account has exactly one assigned outlet.

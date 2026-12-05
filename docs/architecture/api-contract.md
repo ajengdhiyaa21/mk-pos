@@ -1,5 +1,16 @@
 # API Contract Draft Principles
 
+## Batch 2 internal service contract
+
+`IdentityService` now exposes read-only `GetEmployee`, `GetRole`, and
+`GetPermission` lookups in addition to the existing user and outlet operations.
+Callers classify not-found conditions with `errors.Is` against the shared
+service sentinel errors. These are internal Go service contracts, not public
+HTTP endpoints.
+
+The session resolver requires a trusted server-side source and returns a
+validated context. No browser-provided identity, credential, cookie, or public
+impersonation mechanism is part of this contract.
 This is not a final endpoint contract. It records integration boundaries only.
 
 Every future API operation should define:

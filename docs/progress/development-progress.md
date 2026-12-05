@@ -168,3 +168,49 @@ Batch 1 completion:
   permission, and assigned outlet.
 - Production authentication and session security are not implemented.
 - Batch 2 has not started.
+
+## Batch 2 — Session, Role, Permission & Outlet Access Control
+
+Status: IMPLEMENTED WITH LIMITATIONS; pending review and approval.
+
+- Extended `IdentityService` with read-only employee, role, and permission
+  lookups using defensive copies and shared not-found error contracts.
+- Added `internal/session` for trusted server-side identity resolution,
+  active-account validation, effective permission resolution, and assigned
+  outlet resolution.
+- Added `internal/middleware` for isolated Gin access-control tests. It does
+  not consume query parameters, public headers, cookies, localStorage, or
+  automatic fallback users.
+- Added `app.Application` as a minimal composition helper without changing
+  router startup or existing page behavior.
+- Existing business routes are UNPROTECTED / PENDING INTEGRATION by design;
+  Batch 3A must coordinate login, trusted sessions, and actual route guards.
+- No new permissions, role grants, business rules, endpoints, database,
+  frontend changes, or production authentication were added.
+
+Batch 3A required work: login/logout flow, controlled simulated authentication,
+trusted server-side session storage, actual middleware integration, default-deny
+route mapping, unauthorized/forbidden UX, HTTP integration tests, and browser
+tests where available.
+
+## Batch 2.1 — Targeted Session & Middleware Hardening
+
+Status: IMPLEMENTED WITH LIMITATIONS; pending review and checkpoint approval.
+
+- Rejected typed-nil dependencies at the `Application` boundary and prevented
+  caller-owned dependency-container mutation from changing application bindings.
+- Added identity reference validation for user ID, employee reference, role
+  references, permission references, and required roles.
+- Classified unknown users as unauthenticated and unexpected identity-service
+  failures as internal resolution failures.
+- Strengthened `RequireAuthenticated` to validate typed, non-zero identity
+  context rather than only checking a context key.
+- Added regression coverage for invalid references, service failures,
+  re-resolution after account-status changes, and invalid middleware context.
+- Completed route mapping with method, purpose, proposed policy, unresolved
+  decision, and actual enforcement status.
+- Existing routes remain UNPROTECTED / PENDING INTEGRATION. No login, route
+  middleware integration, permission grant, or business rule was added.
+
+Known review artifact: `tmp/batch2-review` remains from the previous review and
+was not modified or removed per repository constraints.

@@ -1,5 +1,18 @@
 # Permission Matrix
 
+## Batch 2 enforcement status
+
+The existing permission catalog and grants are unchanged. Batch 2 middleware
+uses the existing authorization evaluator and does not add grants or wildcard
+permissions.
+
+Permission checks are **enforced in isolated middleware tests**. Existing
+business routes are **UNPROTECTED / PENDING INTEGRATION** because no login or
+trusted production session exists yet. Proposed page policies must not be
+treated as actual enforcement.
+
+`payment.verify` remains not granted by default. Reporting scope remains
+distinct from transaction scope and its production breadth remains TBD.
 This is the development baseline. `Confirmed` reflects approved business
 decisions. `Recommended` is an implementation proposal. `TBD` requires a
 business decision. `Denied` must not be granted by default.
