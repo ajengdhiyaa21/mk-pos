@@ -25,6 +25,21 @@ targets, and protected-handler non-execution.
 - Browser testing is blocked until Python and Playwright are available, even
   though browser executables are installed on the machine.
 
+## Batch 3A authentication verification
+
+- Go tests cover bcrypt verification, credential parsing, password limits,
+  opaque session lifecycle, expiration, logout invalidation, and CSRF token
+  consumption.
+- Gin and local HTTP smoke tests cover login rendering, protected redirects,
+  static asset loading, and generic denial behavior.
+- `npm run build:css` and `node --check` verify login UI assets.
+- Browser automation is not claimed because Python, Playwright, and a managed
+  browser runtime were explicitly deferred. Manual browser acceptance remains
+  required for responsive layout, focus states, password toggle, and visual
+  review.
+- Managed Codex Security is unavailable; only limited manual security review
+  is performed.
+
 ## Frontend environment preparation
 
 - `npm ci` is the reproducible installation command after the generated

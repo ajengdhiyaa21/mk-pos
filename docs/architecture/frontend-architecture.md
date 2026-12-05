@@ -63,3 +63,11 @@ implementations, rejects nil and typed-nil required dependencies, and does not
 select concrete mocks or create a global service locator. Batch 2/3 may receive
 this boundary for session/login preparation without changing the existing
 router or frontend behavior.
+
+Batch 3A uses the application composition root to select mock identity/master
+data services, development-only bcrypt credentials, an in-memory server-side
+session store, and CSRF manager. Browser cookies carry only an opaque session
+identifier; identity, roles, permissions, account status, and outlet are
+resolved again on protected requests. Development authentication requires
+explicit local environment configuration and is not production auth/session
+infrastructure.

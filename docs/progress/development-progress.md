@@ -240,3 +240,33 @@ Status: APPROVED WITH LIMITATIONS; pending local environment checkpoint.
 - Browser automation has not been tested.
 - Batch 3A login/logout, authentication, session storage, and route protection
   have not started.
+
+## Batch 3A — Login, Logout & Route Protection
+
+Status: IMPLEMENTED — PENDING MANUAL ACCEPTANCE & SOURCE CODE REVIEW.
+
+- Added development-only bcrypt authentication using `golang.org/x/crypto`
+  v0.23.0 and `golang.org/x/term` v0.20.0 for no-echo local provisioning.
+- Added external credential-file loading, bcrypt cost 12, a 72-byte password
+  limit, generic authentication errors, dummy-hash verification for unknown
+  usernames, and bounded development login attempts.
+- Added concurrency-safe opaque in-memory sessions with expiration, secure
+  cookie attributes, server-side CSRF tokens, logout invalidation, and actual
+  protected-route middleware wiring.
+- Added the orange corporate login UI and access-limited/error pages using
+  server-rendered HTML, Tailwind CSS, and a small vanilla ES module.
+- Unresolved routes remain default-deny. This is development authentication,
+  not production authentication or production session infrastructure.
+- Credentials are provisioned outside the repository and are not recorded in
+  this document or source fixtures.
+- Python, Playwright, browser automation, and managed Codex Security remain
+  unavailable/deferred. Visual acceptance is pending manual user review.
+- Batch 3B has not started.
+- Manual login testing is still problematic; the root cause is currently
+  unknown and has not been changed during handover preparation.
+- Python and Playwright are deferred by user decision; browser automation has
+  not been performed.
+- Managed Codex Security is unavailable.
+- Race testing is blocked because GCC is unavailable.
+- Production authentication and production session infrastructure are not
+  available.

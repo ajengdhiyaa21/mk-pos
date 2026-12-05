@@ -29,3 +29,19 @@ session handling, and route guards.
 The proposed policies are not new grants and do not authorize roles that do
 not already receive the permission. Unresolved mappings remain default-deny
 requirements for Batch 3A design, not active protection in the current app.
+
+## Batch 3A actual status
+
+| Method | Route | Purpose | Proposed policy | Proposed scope | Unresolved decision | Actual enforcement |
+|---|---|---|---|---|---|---|
+| GET | `/login` | Login form | Public | Public | None | Public; CSRF token issued |
+| POST | `/login` | Development authentication | Valid server-side credentials | Public request; creates opaque session | Production authentication TBD | Public endpoint with CSRF and bcrypt boundary |
+| POST | `/logout` | Session invalidation | Authenticated session + CSRF | Current session | Production session store TBD | CSRF-protected session deletion |
+| GET | `/akses-terbatas` | Authenticated no-permission landing | Authenticated only | Assigned identity | None | Protected by session resolver |
+
+The existing page routes are now registered behind the session resolver and
+active-account middleware in the application router. Routes with a mapped
+permission use the existing authorization evaluator; dashboard, discrepancy,
+and inventory remain default-deny because their page permissions are still
+unresolved. This is development-only enforcement and requires explicit local
+authentication configuration. It is not a production security claim.
