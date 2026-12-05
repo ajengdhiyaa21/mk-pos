@@ -16,6 +16,7 @@ Template/page → page state → service interface → mock service / API adapte
 
 - `internal/domain/`: Go domain models and status/value types.
 - `internal/service/`: service interfaces and mock implementations.
+- `internal/validation/`: master-data and domain input validation.
 - `internal/authorization/`: default-deny permission and scope evaluation.
 - `internal/validation/`: domain input validation.
 - `web/static/js/services/`: browser service adapters.
@@ -30,3 +31,9 @@ or transactions.
 Use Go as the source of domain simulation and service contracts. JavaScript may
 hold transient interaction state and render loading/error/success states. This
 reduces duplication and makes a future API adapter replaceable.
+
+Batch 1B adds a read-only `MasterDataService` for outlet, category, unit, and
+product lookup. Its mock implementation is not an HTTP endpoint, production
+authorization boundary, or database replacement yet. Free-text item references
+remain reference values and do not create product records; operational-item
+category and unit validation remains deferred to later transaction batches.

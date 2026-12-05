@@ -33,6 +33,12 @@ represent reporting permission scope, but the exact Management reporting
 dataset scope is not a production data-access policy and remains an integration
 decision for a later batch.
 
+The Batch 1B mock master-data service reuses the same simulated outlet fixture
+provider as the identity mock. This keeps outlet IDs, codes, names, and types
+consistent without claiming that the fixture is the company's approved outlet
+master or routing map. Duplicate fixture IDs are rejected before records are
+converted to maps.
+
 ## Session invalidation
 
 An assignment change must create an audit event and invalidate or refresh the

@@ -81,3 +81,54 @@ Limitations:
 - Management reporting dataset boundaries remain a later integration decision.
 - Production server-side authorization and data isolation are not implemented.
 - Managed Codex Security diff scan was unavailable; manual review only.
+
+## Batch 1B — Master Data Foundation
+
+Status: IMPLEMENTED; targeted review completed, pending user approval before
+Git checkpoint.
+
+- Reused `domain.Outlet` and a shared simulated outlet fixture provider for
+  identity and master-data mocks.
+- Added read-only master-data types for categories, units, products, and
+  product/free-text item references.
+- Added catalog validation with duplicate detection before map construction,
+  stable IDs/codes, referential integrity, and defensive mock-service copies.
+- Category metadata only represents confirmed Aset/Barkas, Residu/Ex.
+  Property, and Dus/Duplek requirements; no operational-item or inventory
+  workflow is implemented.
+- Product `Active` is the only lifecycle field; inactive products remain
+  readable and archive/CRUD behavior remains deferred.
+- No new permissions, role grants, frontend changes, endpoints, database, or
+  transaction workflow were added.
+
+Requirement Analysis, SRS, company outlet master, and routing references remain
+Missing source. Actual company outlet routing is still TBD.
+
+Checkpoint history:
+
+- Batch 1A and Batch 1A.1 were approved and committed in `e5fe87e` and
+  `b348e95`.
+- Batch 1B implementation remains uncommitted pending user approval.
+
+## Batch 1B.1 — Targeted Master Data Hardening
+
+Status: PASSED WITH LIMITATIONS; pending user approval before checkpoint.
+
+Findings and resolutions:
+
+- REV-1B-005 was reproduced: non-nil empty/whitespace reference pointers were
+  previously treated as absent. `ValidateItemReference` now enforces exactly
+  one non-nil pointer and validates its trimmed value without mutating input.
+- REV-1B-006 was reproduced: direct outlet slice-to-map conversion could
+  silently overwrite duplicate IDs/codes. Both mock services now use the
+  shared validated outlet-map boundary before map construction.
+- REV-1B-007 was not reproduced. The actual `sortedCategories` implementation
+  contains one `result` declaration and one IDs population loop; deterministic
+  category ordering remains covered by tests. Earlier duplicate-declaration
+  source evidence was inconsistent with the repository source.
+- Added valid map-catalog, entity-key mismatch, unknown reference, and category
+  metadata regression coverage.
+
+Outstanding decisions remain: unknown category-code governance, product code
+normalization/case sensitivity, constructor error handling at the Batch 1C
+service boundary, and the missing company outlet master/routing source.
