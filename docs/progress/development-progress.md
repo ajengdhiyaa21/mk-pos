@@ -38,7 +38,8 @@ Limitations:
 
 - Requirement Analysis, SRS, and company document references are missing from
   the repository.
-- npm lockfile is missing; frontend dependencies were not installed.
+- This historical checkpoint predates the laptop migration; the laptop now
+  has `package-lock.json` and installed frontend dependencies.
 - Python executable and browser testing are unavailable in the environment.
 - Existing Go packages report `no test files`; no functional test suite exists.
 - Existing UI-only behavior and static data remain unchanged.
@@ -222,7 +223,9 @@ was not modified or removed per repository constraints.
 
 Status: APPROVED WITH LIMITATIONS; pending local environment checkpoint.
 
-- Go `1.26.5`, Node.js `24.18.1`, and npm `11.16.0` tersedia.
+- The prior PC environment was recorded as Go `1.26.5`, Node.js `24.18.1`, and
+  npm `11.16.0`; the laptop environment is Go `1.26.0`, Node.js `24.22.1`, and
+  npm `11.19.1`.
 - Existing Tailwind dependencies were installed locally from `package.json`;
   `package-lock.json` was generated with lockfile version 3 and then verified
   with `npm ci`.
@@ -239,7 +242,8 @@ Status: APPROVED WITH LIMITATIONS; pending local environment checkpoint.
 - Python and Playwright installation are deferred by explicit user decision.
 - Browser automation has not been tested.
 - Batch 3A login/logout, authentication, session storage, and route protection
-  have not started.
+  were implemented after this earlier environment-preparation checkpoint;
+  acceptance and source review remain pending in the Batch 3A section below.
 
 ## Batch 3A — Login, Logout & Route Protection
 
@@ -270,3 +274,32 @@ Status: IMPLEMENTED — PENDING MANUAL ACCEPTANCE & SOURCE CODE REVIEW.
 - Race testing is blocked because GCC is unavailable.
 - Production authentication and production session infrastructure are not
   available.
+
+## Post-Migration Remediation — 2026-12-06
+
+Status: PASSED WITH LIMITATIONS; no commit or push performed.
+
+- The `.gitignore` change was already present before this remediation session;
+  its origin is unconfirmed. The diff contained exactly the approved additions
+  `/tmp/batch2-review`, `/tmp/build-errors.log`, and `/tmp/go-build-codex/`,
+  while preserving the existing rules.
+- `tmp/batch2-review` and `tmp/build-errors.log` were removed from the Git
+  index with `git rm --cached`; both files remain physically available locally.
+- `tmp/go-build-codex/` remains local and is ignored; it was not deleted.
+- Added root `.gitattributes` with `*.go text eol=lf`. The 46 Go files remain
+  `i/lf w/crlf`; normalized content has no substantive formatting difference,
+  and normalized `gofmt` produced no diff. No `gofmt -w` or renormalization was
+  performed.
+- Generated CSS investigation used Tailwind CSS v4.3.5. Before the first
+  remediation build, `web/static/css/app.css` was 44,743 bytes with SHA-256
+  `6CB1C2541B3D366E5297F85C7E8F5AD1782A99E72BA954B7A7595D08B674EF62`.
+  Both consecutive builds exited `0` and produced the same size and hash.
+- `web/static/css/input.css` explicitly registers `web/templates` and
+  `web/static/js`; no configuration change was needed. No evidence showed
+  `tmp/` or `docs/` affecting source detection.
+- Baseline Go tests, vet, build, JavaScript syntax checks, CSS builds, and Git
+  whitespace checks remain subject to the terminal/sandbox distinction
+  documented in the handover.
+- Batch 3A remains **IMPLEMENTED — PENDING MANUAL ACCEPTANCE & SOURCE CODE
+  REVIEW**. Manual login, browser automation, race testing, and managed security
+  scanning remain incomplete. Batch 3B has not started.

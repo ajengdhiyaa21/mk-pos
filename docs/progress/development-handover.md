@@ -52,7 +52,10 @@ production session store.
 - Frontend environment preparation.
 - Batch 3A: development login, logout, session protection, route protection, and login UI.
 
-Current work is uncommitted from baseline `64c704f`.
+The current repository HEAD is `46168d6b8357cab27c23e2733423f98b82d34509`.
+Batch 3A source implementation was introduced by `0e36a1a`; `46168d6`
+contains only the tracked review artifacts later removed from the index by the
+post-migration remediation. This remediation is not committed.
 
 ## Batch 3A current state
 
@@ -158,14 +161,23 @@ Invoke explicitly when applicable:
 - `$codex-security:security-diff-scan`
 
 `$webapp-testing` requires Python/Playwright; those were explicitly deferred.
-Managed Codex Security is currently unavailable.
+The Codex Security skill is installed and readable, but no managed security
+scan has been run in this session.
 
 ## Environment and limitations
 
 - Go tests, vet, build, formatting, CSS build, and JavaScript syntax checks are available.
 - Python and Playwright are deferred by user decision; browser automation has not been run.
 - Race tests are blocked because GCC is unavailable.
-- Managed Codex Security scan is unavailable.
+- Managed Codex Security scan has not been run.
+- The Codex sandbox previously required a per-process Go cache and
+  `-buildvcs=false`; the user's VS Code terminal ran Git and Go tests normally
+  with the default configuration.
+- Laptop environment verified by the user: Go `1.26.0 windows/amd64`, Node.js
+  `24.22.1`, npm `11.19.1`, and Git `2.45.2.windows.1`.
+- `go mod download` and `npm ci` completed on the laptop; the lockfile is
+  present. npm reported zero vulnerabilities, with the existing
+  `@parcel/watcher` `allowScripts` warning retained.
 - Production authentication, password reset, MFA, database sessions, and production deployment security are not implemented.
 - Batch 3B has not started.
 
