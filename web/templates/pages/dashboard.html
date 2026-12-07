@@ -2,8 +2,7 @@
 <div class="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
     <div>
         <h1 class="text-[24px] font-semibold tracking-tight text-slate-900">Dasbor Manajemen</h1>
-        <p class="mt-1 text-xs leading-relaxed text-slate-500">Ringkasan penjualan POS sah selesai, kontribusi outlet
-            asal, dan status mutasi barang.</p>
+        <p class="mt-1 text-xs leading-relaxed text-slate-500">Ringkasan transaksi penjualan, dokumen mutasi, dan aktivitas operasional.</p>
     </div><button
         class="inline-flex h-9 items-center justify-center gap-2 rounded-lg border px-3.5 text-xs font-medium transition-all duration-200 hover:-translate-y-px disabled:pointer-events-none disabled:opacity-45 bg-white text-slate-800 border-slate-200 hover:border-slate-300 hover:bg-slate-50"
         data-toast='["Ekspor dimulai", "Laporan dashboard Desember 2026 sedang disiapkan dalam format Excel."]'><svg
@@ -111,34 +110,30 @@
     </section>
     <section class="rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,.025)] p-5">
         <div class="flex justify-between">
-            <h2 class="text-sm font-semibold">Kontribusi Outlet Asal</h2><button
-                class="text-xs font-medium text-orange-700" data-href="/persediaan">Rincian</button>
+            <h2 class="text-sm font-semibold">Mutasi Antar Outlet</h2><a
+                class="text-xs font-medium text-orange-700 hover:text-orange-800" href="/laporan-mutasi">Lihat laporan</a>
         </div>
         <div class="mt-5 space-y-4">
             <div>
-                <div class="mb-2 flex justify-between text-xs"><span>MK1 → MK2</span><span class="font-medium">Rp
-                        34.200.000</span></div>
+                <div class="mb-2 flex justify-between text-xs"><span>MK1 → MK2</span><span class="font-medium">18 dokumen</span></div>
                 <div class="h-1.5 rounded-full bg-slate-100">
                     <div class="h-full rounded-full bg-orange-500" style="width: 72%;"></div>
                 </div>
             </div>
             <div>
-                <div class="mb-2 flex justify-between text-xs"><span>MKM6 → MK5</span><span class="font-medium">Rp
-                        26.450.000</span></div>
+                <div class="mb-2 flex justify-between text-xs"><span>MKM6 → MK5</span><span class="font-medium">12 dokumen</span></div>
                 <div class="h-1.5 rounded-full bg-slate-100">
                     <div class="h-full rounded-full bg-orange-500" style="width: 58%;"></div>
                 </div>
             </div>
             <div>
-                <div class="mb-2 flex justify-between text-xs"><span>MK3 → MK2</span><span class="font-medium">Rp
-                        22.800.000</span></div>
+                <div class="mb-2 flex justify-between text-xs"><span>MK3 → MK2</span><span class="font-medium">9 dokumen</span></div>
                 <div class="h-1.5 rounded-full bg-slate-100">
                     <div class="h-full rounded-full bg-orange-500" style="width: 48%;"></div>
                 </div>
             </div>
             <div>
-                <div class="mb-2 flex justify-between text-xs"><span>Internal Pusat</span><span class="font-medium">Rp
-                        18.850.000</span></div>
+                <div class="mb-2 flex justify-between text-xs"><span>Internal Pusat</span><span class="font-medium">7 dokumen</span></div>
                 <div class="h-1.5 rounded-full bg-slate-100">
                     <div class="h-full rounded-full bg-orange-500" style="width: 39%;"></div>
                 </div>

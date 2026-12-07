@@ -16,6 +16,8 @@ Mutasi keluar, mutasi masuk, dan Laporan Selisih dipertahankan. Nama, kondisi, j
 
 ## POS dan pembayaran
 Hanya MK2 dan MK5 dapat menjual. Nama pembeli wajib pada transaksi dan merupakan informasi transaksi, bukan item. Kasir menginput kategori, nama, nomor aset kondisional, jumlah, satuan, harga, dan kondisi secara manual. Item dapat tambah/edit/hapus; subtotal dan total dihitung; tidak ada katalog, persediaan, FIFO, validasi stok, atau hubungan mutasi.
+
+Penegasan untuk P5A: nama barang POS selalu free text, harga/nominal penjualan diinput manual numerik, dan data penjualan berdiri sendiri. Barang yang dijual tidak harus pernah tercatat dalam mutasi; mutasi dapat hanya berisi kardus sementara penjualan dapat berisi barang dagangan rusak, aset bekas, atau barang lain. Tidak ada pemilihan item dari mutasi, katalog, atau persediaan.
 - Tunai: uang diterima, validasi kecukupan, kembalian.
 - Transfer: pilih file, preview bukti, status simulasi, dan verifikasi petugas berwenang; tidak ada upload server.
 - Nota: nama pembeli, transaksi, outlet, kasir, item, nominal, metode pembayaran, preview, simulasi cetak.

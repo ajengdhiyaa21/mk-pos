@@ -1,7 +1,6 @@
-# MK POS — Go (Gin) + HTML + Tailwind + JavaScript
+# MK POS — Frontend Prototype V2
 
-Hasil konversi dari frontend React/Vite/TypeScript (`Aplikasi_POS_Kasir_Responsif`).
-Tampilan identik (diuji dengan perbandingan screenshot), tanpa React/Node saat runtime.
+Prototype frontend interaktif untuk pencatatan mutasi dan transaksi penjualan barang bekas/kurang layak jual. Aplikasi masih menggunakan mock data dan belum memiliki backend bisnis, database, atau authentication production.
 
 ## Struktur folder
 
@@ -51,8 +50,8 @@ Environment: `PORT` (default 8080), `APP_ENV=production` (pakai file ter-embed),
 | `/` | dashboard | Dasbor |
 | `/mutasi-keluar`, `/mutasi/baru` | mutation-out, mutation-new | Daftar & form mutasi |
 | `/mutasi-masuk`, `/laporan-selisih` | mutation-in, discrepancy | Pemeriksaan & selisih |
-| `/persediaan`, `/pos`, `/pengaturan-harga` | inventory, pos, pricing | |
-| `/riwayat-penjualan`, `/laporan-penjualan`, `/kontribusi-outlet`, `/log-aktivitas` | … | Laporan & sistem |
+| `/pos` | pos | POS Kasir |
+| `/riwayat-penjualan`, `/laporan-penjualan`, `/laporan-mutasi`, `/log-aktivitas` | … | Laporan & sistem |
 
 Tambah halaman: buat `web/templates/pages/<key>.html` (`{{define "content"}}…{{end}}`), tambah satu baris di
 `internal/router/pages.go`, lalu (opsional) modul JS dan daftarkan di `PAGE_MODULES` pada `app.js`.
@@ -69,12 +68,12 @@ Tombol memakai atribut `data-*` yang dibaca `core/actions.js`:
 | `data-href="/path"` | pindah halaman |
 | `data-overlay-close` | tutup modal teratas |
 
-POS memakai state di memori (`pages/pos.js`). Katalog produk disuntikkan Go lewat
+POS existing masih memakai state di memori (`pages/pos.js`). Data legacy POS disuntikkan Go lewat
 `<script type="application/json" id="pos-data">` (lihat `handler.POS` dan `data/products.go`).
 
 ## Status & langkah berikutnya (jujur)
 
-Sudah berfungsi (diuji otomatis di browser, 36 skenario lulus): semua toast, modal harga & detail transaksi,
+Baseline yang tersedia mencakup toast, detail transaksi,
 pratinjau & cetak dokumen, pencarian tabel, drawer sidebar mobile, tab laporan, tambah/hapus baris mutasi,
 selisih & approval penerimaan, dan seluruh alur POS (kategori → keranjang → tunai/transfer → nota dinamis).
 
@@ -83,7 +82,7 @@ Belum / perlu kamu lanjutkan saat backend siap:
    `{{range .Rows}}…{{end}}` dengan data dari handler/DB, dan ganti pencarian client-side dengan query `?q=`.
 2. **Nota mutasi** (`Kirim Mutasi & Buat Nota`, `Detail & Nota`) memakai isi contoh, belum membaca baris form.
    Nota POS sudah dinamis.
-3. **Tab Inventory** dan filter periode/outlet baru menampilkan toast (sama seperti versi React), belum menyaring data.
-4. Kode Go **belum dikompilasi** di lingkungan ini (Go tidak tersedia); jalankan `go mod tidy && go vet ./...` lebih dulu.
-5. Toast bar chart pada Laporan Penjualan sebelumnya menampilkan "Rp 8464.000"; sudah dirapikan menjadi "Rp 8.464.000".
+3. Legacy POS masih menggunakan data produk/stok/FIFO sementara dan akan direvisi pada batch P5.
+4. Mock login dan role simulation direncanakan pada batch P3.
+5. State transaksi lintas halaman dan laporan dinamis direncanakan pada batch P6.
 6. Font Inter dimuat dari Google Fonts; untuk deploy offline unduh file font ke `web/static/` dan ganti `<link>` di `base.html`.
