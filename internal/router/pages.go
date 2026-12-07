@@ -11,6 +11,8 @@ type Page struct {
 }
 
 var pages = []Page{
+	{Key: "login", Path: "/login", Title: "Masuk", Location: "", Active: ""},
+	{Key: "access-denied", Path: "/akses-ditolak", Title: "Akses Ditolak", Location: "", Active: ""},
 	{Key: "dashboard", Path: "/", Title: "Dasbor", Location: "Head Office (MK2 & MK5)", Active: "dashboard"},
 	{Key: "mutation-out", Path: "/mutasi-keluar", Title: "Mutasi Keluar", Location: "MK1 — Outlet Asal", Active: "mutation-out"},
 	{Key: "mutation-new", Path: "/mutasi/baru", Title: "Buat Mutasi", Location: "MK1 — Outlet Asal", Active: "mutation-out"},

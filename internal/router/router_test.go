@@ -1,9 +1,12 @@
 package router
 
 import (
+	"io/fs"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"mk-pos/web"
 )
 
 func TestP2RemovedInventoryRouteDoesNotRenderInventory(t *testing.T) {
@@ -99,6 +102,87 @@ func TestP21SidebarRetainsDrawerHooks(t *testing.T) {
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("sidebar missing %q", want)
+		}
+	}
+}
+
+func TestP3LoginRouteIsPublicAndDedicated(t *testing.T) {
+	r, err := New(false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	r.ServeHTTP(rec, httptest.NewRequest("GET", "/login", nil))
+	if rec.Code != 200 {
+		t.Fatalf("expected 200, got %d: %s", rec.Code, rec.Body.String())
+	}
+	body := rec.Body.String()
+	for _, want := range []string{"Masuk", `id="login-form"`, `autocomplete="username"`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("login page missing %q", want)
+		}
+	}
+	if strings.Contains(body, `id="sidebar"`) {
+		t.Fatal("login page must not render internal sidebar")
+	}
+}
+
+func TestP3AccessDeniedRouteRenders(t *testing.T) {
+	r, err := New(false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	r.ServeHTTP(rec, httptest.NewRequest("GET", "/akses-ditolak", nil))
+	if rec.Code != 200 {
+		t.Fatalf("expected 200, got %d", rec.Code)
+	}
+	if !strings.Contains(rec.Body.String(), "Akses ditolak") {
+		t.Fatal("access denied copy missing")
+	}
+}
+
+func TestP31ProtectedWorkspaceHasAuthContracts(t *testing.T) {
+	r, err := New(false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	r.ServeHTTP(rec, httptest.NewRequest("GET", "/pos", nil))
+	body := rec.Body.String()
+	for _, want := range []string{
+		`data-auth-workspace`, `hidden`, `data-auth-profile`, `data-auth-name`,
+		`data-auth-role`, `data-auth-outlet`, `data-auth-logout`,
+		`data-permission="pos"`, `data-sidebar-section`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("protected layout missing %q", want)
+		}
+	}
+}
+
+func TestP31DiscrepancyIsMonitoringOnly(t *testing.T) {
+	r, err := New(false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	r.ServeHTTP(rec, httptest.NewRequest("GET", "/laporan-selisih", nil))
+	body := rec.Body.String()
+	if !strings.Contains(body, `data-auth-workspace`) || !strings.Contains(body, `data-dashboard-content`) {
+		t.Fatal("discrepancy page is missing protected workspace hooks")
+	}
+}
+
+func TestP31AuthRuntimeUsesStableHooksAndMonitoringReplacement(t *testing.T) {
+	source, err := fs.ReadFile(web.FS, "static/js/app.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	code := string(source)
+	for _, want := range []string{"[data-auth-workspace]", "[data-auth-profile]", "[data-auth-logout]", "[data-sidebar-section]", "renderDiscrepancyMonitoring"} {
+		if !strings.Contains(code, want) {
+			t.Errorf("app.js missing stable runtime contract %q", want)
 		}
 	}
 }

@@ -26,6 +26,10 @@ Penegasan untuk P5A: nama barang POS selalu free text, harga/nominal penjualan d
 Role: Superadmin, Admin, Management, Pengirim, Penerima, Kasir. Satu akun dapat memiliki beberapa role tetapi satu outlet; outlet ditentukan Admin dan tidak dapat diganti bebas. Management melihat lintas outlet tanpa pengaturan harga. Kasir hanya menjual di MK2/MK5. Verifikasi transfer membutuhkan kewenangan khusus. Pemeriksa dan approver boleh sama. Shift belum wajib.
 Akun dummy: superadmin, admin, management, pengirim, penerima, kasir-mk2, kasir-mk5. Password: admin123. Auth hanya JavaScript + sessionStorage, dengan login berhasil/gagal, show/hide password, redirect, context header, navigasi role, akses terbatas, dan logout.
 
+P3 permission matrix yang disetujui: seluruh role memiliki Dashboard; Superadmin dan Admin hanya Dashboard serta Log Aktivitas; Management memiliki Dashboard, monitoring Laporan Selisih dan Riwayat Penjualan, Laporan Penjualan, serta Laporan Mutasi Antar Outlet; Pengirim memiliki Mutasi Keluar, Buat Mutasi, dan Laporan Selisih; Penerima memiliki Mutasi Masuk dan Laporan Selisih; Kasir memiliki POS dan Riwayat Penjualan. POS dan Riwayat Penjualan untuk role Kasir hanya tersedia pada outlet MK2/MK5. Multiple role menggunakan union permission eksplisit, default-deny, tanpa wildcard atau outlet switcher. Action-level permission dan filtering transaksi tetap ditunda ke batch bisnis terkait.
+
+Selama P3/P3.1, Laporan Selisih untuk Management, Pengirim, dan Penerima ditampilkan sebagai monitoring-only. Input penerimaan susulan, penyimpanan pemeriksaan, approval, dan penyelesaian workflow tidak dianggap tersedia sampai P4B; tampilan legacy yang bertentangan tidak ditampilkan pada runtime prototype.
+
 ## Halaman dan laporan
 Aktif: Dashboard, Mutasi Keluar, Buat Mutasi, Mutasi Masuk, Laporan Selisih, POS Kasir, Riwayat Penjualan, Laporan Penjualan, Laporan Mutasi Antar Outlet, Log Aktivitas. Kontribusi Outlet berubah menjadi Laporan Mutasi Antar Outlet. Laporan Penjualan berdasarkan outlet transaksi MK2/MK5. Jangan menghitung kontribusi rupiah berdasarkan outlet asal atau menjumlahkan kuantitas lintas satuan.
 

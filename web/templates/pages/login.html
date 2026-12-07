@@ -1,0 +1,23 @@
+{{define "content"}}
+<a href="#login-main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:shadow">Lewati ke formulir masuk</a>
+<main id="login-main" class="login-shell">
+  <section class="login-orientation flex-col justify-between bg-[#fff1e8] p-8 lg:p-14">
+    <div class="flex items-center gap-3"><div class="grid size-10 place-items-center rounded-xl bg-[#ff5a00] text-sm font-bold text-slate-900">MK</div><div><p class="font-semibold text-slate-900">MK POS</p><p class="text-xs text-slate-500">PT. MK Nayan</p></div></div>
+    <div class="max-w-md"><p class="text-sm font-medium text-[#ea580c]">Ruang kerja operasional</p><h1 class="mt-3 text-4xl font-semibold tracking-tight text-slate-900">Catat pergerakan barang dengan jelas.</h1><p class="mt-4 max-w-sm text-sm leading-6 text-slate-600">Masuk untuk melihat ruang kerja sesuai peran dan outlet simulasi Anda.</p></div>
+    <p class="text-xs text-slate-500">Prototype frontend · data simulasi</p>
+  </section>
+  <section class="flex items-center justify-center p-5 sm:p-8">
+    <div class="w-full max-w-sm">
+      <div class="mb-8 lg:hidden"><div class="flex items-center gap-3"><div class="grid size-9 place-items-center rounded-lg bg-[#ff5a00] text-xs font-bold text-slate-900">MK</div><p class="font-semibold">MK POS</p></div></div>
+      <div class="mb-7"><h1 class="text-2xl font-semibold tracking-tight text-slate-900">Masuk</h1><p class="mt-2 text-sm leading-6 text-slate-500">Gunakan akun simulasi untuk membuka ruang kerja.</p></div>
+      <form id="login-form" class="space-y-5" novalidate>
+        <div><label for="username" class="mb-2 block text-sm font-medium text-slate-700">Username</label><input id="username" name="username" type="text" autocomplete="username" spellcheck="false" required class="login-control w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[#f97316] focus:ring-2 focus:ring-[#fff1e8]" /></div>
+        <div><div class="mb-2 flex items-center justify-between"><label for="password" class="block text-sm font-medium text-slate-700">Password</label><button type="button" id="password-toggle" class="login-action text-xs font-medium text-[#ea580c] underline-offset-2 hover:text-[#e94f00]" aria-controls="password" aria-label="Tampilkan password">Tampilkan</button></div><input id="password" name="password" type="password" autocomplete="current-password" required class="login-control w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[#f97316] focus:ring-2 focus:ring-[#fff1e8]" /></div>
+        <p id="login-error" class="hidden text-sm leading-5 text-red-700" role="alert" aria-live="polite"></p>
+        <button type="submit" id="login-submit" class="login-action w-full rounded-lg bg-[#ff5a00] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#e94f00] disabled:cursor-wait disabled:opacity-60">Masuk</button>
+      </form>
+      <p class="mt-7 rounded-lg border border-[#fed7aa] bg-[#fff7ed] px-3 py-2.5 text-xs leading-5 text-[#9a3412]">Halaman ini adalah simulasi prototype. Akun dan sesi tidak terhubung ke authentication production.</p>
+    </div>
+  </section>
+</main>
+{{end}}

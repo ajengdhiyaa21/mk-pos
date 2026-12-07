@@ -23,6 +23,12 @@ func (h *Handler) Page(key, title, location, active string) gin.HandlerFunc {
 	}
 }
 
+func (h *Handler) Login(title string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		h.R.HTML(c, http.StatusOK, "login", gin.H{"Key": "login", "Title": title})
+	}
+}
+
 // POS menyuntikkan katalog produk sebagai JSON ke halaman (dibaca oleh static/js/pages/pos.js).
 func (h *Handler) POS(title, location, active string) gin.HandlerFunc {
 	return func(c *gin.Context) {

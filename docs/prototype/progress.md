@@ -1,6 +1,6 @@
 # MK POS Prototype V2 — Progress
 
-Status: P2 dan P2.1 — COMPLETED — ACCEPTED.
+Status: P3.1 — IMPLEMENTED, READY FOR MANUAL ACCEPTANCE. P3 remains IMPLEMENTED — PENDING MANUAL ACCEPTANCE.
 Branch: prototype/frontend-v2
 Baseline: 58d6871
 P0: selesai dan disetujui.
@@ -60,5 +60,46 @@ P2 dan P2.1 telah diterima pengguna. Browser automation oleh Codex tidak dijalan
 
 ## Next action
 
-P3 mock login: READY TO START, tetapi belum diimplementasikan. Deferred requirements dan open decisions tetap dipertahankan. P3 baru dimulai atas instruksi pengguna berikutnya.
+P2 dan P2.1 tetap COMPLETED — ACCEPTED. P3 sudah diimplementasikan dan menunggu manual acceptance; deferred requirements dan open decisions tetap dipertahankan.
+
+## P3 — Login UI dan mock authentication
+
+P3 diimplementasikan dengan layout login khusus, dataset identitas terpusat, mock session `sessionStorage`, role-based navigation, direct URL access simulation, identity-aware header, logout, dan halaman akses ditolak. Permission matrix dan default landing page telah disetujui pengguna. P3 tetap merupakan simulasi frontend yang dapat dimanipulasi dan bukan security boundary production.
+
+### Akun dummy dan landing
+
+`superadmin`, `admin`, dan `management` → `/`; `pengirim` → `/mutasi-keluar`; `penerima` → `/mutasi-masuk`; `kasir-mk2`, `kasir-mk5`, dan `multi-role` → `/pos`. Password semua akun aktif: `admin123`. Fixture `inactive-test` dan `kasir-mk3` hanya untuk pengujian negatif.
+
+### Verification P3
+
+Automated Go route/render tests, Node built-in mock-auth tests, JavaScript syntax checks, and retained-route regression checks passed during implementation. CSS build script was checked but could not run because `node_modules`/Tailwind CLI is unavailable; no dependency was installed and no lockfile was changed. Browser testing was not performed by Codex; manual acceptance remains required.
+
+### Manual acceptance checklist
+
+- [ ] Login valid/invalid, required fields, show/hide password, loading, and refresh session.
+- [ ] All approved identities land on the fixed path and no password is stored.
+- [ ] Invalid, inactive, malformed, manipulated, and unavailable storage sessions are handled safely.
+- [ ] Sidebar sections and links follow approved permissions; no inventory/pricing menu appears.
+- [ ] POS and Kasir sales history require active Kasir with outlet MK2/MK5.
+- [ ] Multiple role uses explicit permission union.
+- [ ] Dashboard shows role-oriented temporary scope without legacy cross-scope analytics.
+- [ ] Direct URL denial, logout, and browser back navigation behavior.
+- [ ] Responsive login and retained P2.1 drawer/accessibility behavior.
+
+### Next action
+
+P3.1 menunggu manual acceptance pengguna. Jangan memulai P4A sebelum P3 disetujui.
+
+## P3.1 — Mock authentication & UI access remediation
+
+Remediation dilakukan setelah audit pre-acceptance:
+
+- Menambahkan fixture `multi-role-mk3` dan memperbaiki evaluator agar `sales-history` dari role Management tetap valid meskipun outlet Kasir pada akun multiple-role tidak eligible; permission `pos` tetap ditolak untuk outlet MK3.
+- Protected workspace kini memiliki initial hidden state, noscript fallback, dan baru dibuka setelah session validation, route permission, sidebar filtering, identity hydration, serta visibility handling selesai.
+- Header dan sidebar memakai stable DOM hooks: `data-auth-workspace`, `data-auth-profile`, `data-auth-name`, `data-auth-role`, `data-auth-outlet`, `data-auth-logout`, `data-permission`, dan `data-sidebar-section`.
+- Laporan Selisih menggunakan tampilan monitoring-only sementara. Kontrol penerimaan susulan, approval, input operasional, dan copy Stok Hold tidak ditampilkan setelah runtime auth selesai; workflow lengkap tetap deferred ke P4B.
+- CSS build Tailwind v4.3.5 berhasil; `package-lock.json` dipertahankan untuk reproducibility.
+- Native execution telah disetujui dan dicatat pada implementation plan P3.
+
+Action-level permission dan filtering data transaksi aktual belum diimplementasikan; keduanya tetap deferred ke batch bisnis P4B/P5/P6.
 

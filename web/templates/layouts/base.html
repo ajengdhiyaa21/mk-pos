@@ -10,13 +10,14 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="/static/css/app.css?v={{.AssetVersion}}">
 </head>
-<body class="min-h-screen bg-[#f7f8fa] text-slate-800" style="overflow-x:hidden" data-page="{{.Key}}">
-  <div class="min-h-screen text-slate-800">
+  <body class="min-h-screen bg-[#f7f8fa] text-slate-800" style="overflow-x:hidden" data-page="{{.Key}}">
+  <noscript><p class="p-6 text-sm text-slate-700">JavaScript diperlukan untuk membuka prototype ini.</p></noscript>
+  <div class="min-h-screen text-slate-800" data-auth-workspace hidden>
     <div class="flex min-h-screen">
       {{template "sidebar" .}}
       <div class="min-w-0 flex-1">
         {{template "header" .}}
-        <main class="mx-auto max-w-[1440px] p-4 lg:p-6" id="app-main">
+        <main class="mx-auto max-w-[1440px] p-4 lg:p-6" id="app-main" data-dashboard-content>
           {{block "content" .}}{{end}}
         </main>
       </div>

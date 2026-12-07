@@ -37,6 +37,10 @@ func New(dev bool) (*gin.Engine, error) {
 
 	h := &handler.Handler{R: render.New(site, dev, os.Getenv("ASSET_VERSION"))}
 	for _, p := range pages {
+		if p.Key == "login" {
+			r.GET(p.Path, h.Login(p.Title))
+			continue
+		}
 		if p.Key == "pos" {
 			r.GET(p.Path, h.POS(p.Title, p.Location, p.Active))
 			continue

@@ -1,16 +1,16 @@
 {{define "header"}}
-<header class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur lg:px-6">
+<header class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur lg:px-6" data-auth-header>
   <div class="flex items-center gap-3 text-xs">
-    <button class="rounded-lg p-2 hover:bg-slate-100 lg:hidden" data-sidebar-open aria-label="Buka menu"><svg class="size-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button>
-    <span class="text-slate-400">Operasional</span><span class="text-slate-300">/</span>
-    <span class="font-medium text-slate-800">{{.Breadcrumb}}</span>
+    <button class="rounded-lg p-2 hover:bg-slate-100 lg:hidden" data-sidebar-open aria-expanded="false" aria-controls="sidebar" aria-label="Buka menu"><svg class="size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button>
+    <span class="text-slate-400">Operasional</span><span class="text-slate-300">/</span><span class="font-medium text-slate-800">{{.Breadcrumb}}</span>
   </div>
-  <div class="flex items-center gap-2">
-    <div class="hidden h-9 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium sm:flex"><svg class="size-4 text-orange-600" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"></path><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"></path><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"></path></svg>{{.Location}}</div>
-    <button class="relative rounded-lg border border-slate-200 p-2.5 text-slate-500 hover:bg-slate-50" aria-label="Notifikasi"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg><i class="absolute right-1.5 top-1.5 size-2 rounded-full bg-orange-500 ring-2 ring-white"></i></button>
-    <div class="ml-1 flex items-center gap-2 border-l border-slate-200 pl-3">
-      <div class="grid size-8 place-items-center rounded-lg bg-orange-50 text-xs font-semibold text-orange-800">AW</div>
-      <div class="hidden md:block"><p class="text-xs font-medium">Andi Wijaya</p><p class="text-[10px] text-slate-500">Manajemen • HO</p></div>
+  <div class="flex items-center gap-2" data-auth-identity>
+    <div class="hidden h-9 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium sm:flex">{{.Location}}</div>
+    <button class="relative rounded-lg border border-slate-200 p-2.5 text-slate-500 hover:bg-slate-50" aria-label="Notifikasi"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg></button>
+    <div class="ml-1 flex items-center gap-2 border-l border-slate-200 pl-3" data-auth-profile>
+      <div class="grid size-8 place-items-center rounded-lg bg-orange-50 text-xs font-semibold text-orange-800" data-auth-initials aria-hidden="true">MK</div>
+      <div class="hidden md:block"><p class="text-xs font-medium" data-auth-name>Pengguna simulasi</p><p class="text-[10px] text-slate-500" data-auth-role>Role</p><p class="text-[10px] text-slate-500" data-auth-outlet>Outlet</p></div>
+      <button type="button" class="rounded-lg px-2 py-2 text-xs font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ea580c]" data-auth-logout aria-label="Keluar dari sesi simulasi">Keluar</button>
     </div>
   </div>
 </header>

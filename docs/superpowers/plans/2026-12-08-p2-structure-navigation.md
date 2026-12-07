@@ -128,4 +128,3 @@
 - [ ] **Step 5: Run `git diff --check`.**
 - [ ] **Step 6: Verify all retained routes render via the test suite and inspect `git status --short --branch`.**
 - [ ] **Step 7: Perform the manual acceptance checklist: sidebar grouping, active states, mobile drawer, anchors, no deleted menu items, new report page, and no visual redesign outside scope.**
-
