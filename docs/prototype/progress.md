@@ -1,6 +1,6 @@
 # MK POS Prototype V2 — Progress
 
-Status: P3.1 — IMPLEMENTED, READY FOR MANUAL ACCEPTANCE. P3 remains IMPLEMENTED — PENDING MANUAL ACCEPTANCE.
+Status: P3/P3.1 — COMPLETED — ACCEPTED. Baseline before documentation finalization: 12fbafa850148386b94ad30c5b75e7169973747a.
 Branch: prototype/frontend-v2
 Baseline: 58d6871
 P0: selesai dan disetujui.
@@ -62,7 +62,7 @@ P2 dan P2.1 telah diterima pengguna. Browser automation oleh Codex tidak dijalan
 
 P2 dan P2.1 tetap COMPLETED — ACCEPTED. P3 sudah diimplementasikan dan menunggu manual acceptance; deferred requirements dan open decisions tetap dipertahankan.
 
-## P3 — Login UI dan mock authentication
+## P3 — Login UI dan mock authentication — COMPLETED — ACCEPTED
 
 P3 diimplementasikan dengan layout login khusus, dataset identitas terpusat, mock session `sessionStorage`, role-based navigation, direct URL access simulation, identity-aware header, logout, dan halaman akses ditolak. Permission matrix dan default landing page telah disetujui pengguna. P3 tetap merupakan simulasi frontend yang dapat dimanipulasi dan bukan security boundary production.
 
@@ -74,23 +74,24 @@ P3 diimplementasikan dengan layout login khusus, dataset identitas terpusat, moc
 
 Automated Go route/render tests, Node built-in mock-auth tests, JavaScript syntax checks, and retained-route regression checks passed during implementation. CSS build script was checked but could not run because `node_modules`/Tailwind CLI is unavailable; no dependency was installed and no lockfile was changed. Browser testing was not performed by Codex; manual acceptance remains required.
 
-### Manual acceptance checklist
+### Manual acceptance checklist — pengguna, 8 Desember 2026
 
-- [ ] Login valid/invalid, required fields, show/hide password, loading, and refresh session.
-- [ ] All approved identities land on the fixed path and no password is stored.
-- [ ] Invalid, inactive, malformed, manipulated, and unavailable storage sessions are handled safely.
-- [ ] Sidebar sections and links follow approved permissions; no inventory/pricing menu appears.
-- [ ] POS and Kasir sales history require active Kasir with outlet MK2/MK5.
-- [ ] Multiple role uses explicit permission union.
-- [ ] Dashboard shows role-oriented temporary scope without legacy cross-scope analytics.
-- [ ] Direct URL denial, logout, and browser back navigation behavior.
-- [ ] Responsive login and retained P2.1 drawer/accessibility behavior.
+Manual acceptance pengguna melalui browser PC kantor: 41/41 PASS, 0 FAIL, 0 NOT TESTED.
+
+| Kategori | PASS | FAIL |
+|---|---:|---:|
+| A. Login & Validation | 6 | 0 |
+| B. Role, Landing Page & Sidebar | 8 | 0 |
+| C. Direct URL & Permission | 7 | 0 |
+| D. Session & Logout | 6 | 0 |
+| E. Dashboard & Monitoring | 7 | 0 |
+| F. Responsive & UI/UX | 7 | 0 |
 
 ### Next action
 
-P3.1 menunggu manual acceptance pengguna. Jangan memulai P4A sebelum P3 disetujui.
+Manual acceptance P3 selesai dan diterima. Tidak diperlukan P3.2. P4A belum dimulai; batch berikutnya adalah P4A — Mutasi Keluar.
 
-## P3.1 — Mock authentication & UI access remediation
+## P3.1 — Mock authentication & UI access remediation — COMPLETED — ACCEPTED
 
 Remediation dilakukan setelah audit pre-acceptance:
 
@@ -102,4 +103,14 @@ Remediation dilakukan setelah audit pre-acceptance:
 - Native execution telah disetujui dan dicatat pada implementation plan P3.
 
 Action-level permission dan filtering data transaksi aktual belum diimplementasikan; keduanya tetap deferred ke batch bisnis P4B/P5/P6.
+
+### P3-UI-001 — Mobile Table Horizontal Scrolling
+
+Status: **CLOSED — NOT REPRODUCIBLE**.
+
+Source-level audit mengonfirmasi wrapper `overflow-x-auto`, minimum width tabel, utility CSS terkait, dan tidak ada perubahan markup tabel operasional sejak P2.1. Runtime diagnosis pada Riwayat Penjualan di viewport 386px menghasilkan wrapper `clientWidth` 352px, `scrollWidth` 752px, table width 752px, `overflow-x: auto`, body tanpa horizontal overflow, programmatic `scrollLeft` 0 → 200, dan native gesture horizontal PASS.
+
+Targeted retest pengguna pada tujuh halaman tabel: 7/7 PASS. Root cause awal tidak terkonfirmasi. Tidak ada perubahan source code atau CSS yang diperlukan. Total acceptance dan targeted retest: **48 PASS, 0 FAIL**.
+
+Migrasi development dari laptop ke PC kantor selesai. Skill utama tersedia berdasarkan pemeriksaan handover. Batasan mock authentication, backend/API/database, action-level authorization, actual data filtering, negative fixture manual coverage, dan reproducibility compiled CSS tetap berlaku. P4A belum dimulai.
 

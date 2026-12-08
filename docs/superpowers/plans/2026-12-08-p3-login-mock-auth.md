@@ -22,6 +22,14 @@
 - Permission checks are a prototype UI simulation and are not a production security boundary.
 - Do not commit, push, merge, or rebase.
 
+## Final acceptance closure
+
+Status: **P3 COMPLETED — ACCEPTED; P3.1 COMPLETED — ACCEPTED**.
+
+Manual acceptance pengguna melalui browser PC kantor pada 8 Desember 2026: 41/41 PASS, 0 FAIL, 0 NOT TESTED. Targeted retest P3-UI-001: 7/7 PASS. Temuan Mobile Table Horizontal Scrolling ditutup sebagai **CLOSED — NOT REPRODUCIBLE**; root cause awal tidak terkonfirmasi dan tidak ada perubahan source code atau CSS.
+
+Tidak diperlukan P3.2. P4A — Mutasi Keluar adalah batch berikutnya dan belum dimulai. Mock authentication tetap bukan production security boundary; backend authentication, database/API, action-level authorization, actual data filtering, negative fixture manual coverage, dan compiled CSS reproducibility tetap menjadi batasan terdokumentasi.
+
 ## Review Focus
 
 - Empty, malformed, expired-by-shape, or unknown session must be removed and redirected without a loop. Test in Task 3.

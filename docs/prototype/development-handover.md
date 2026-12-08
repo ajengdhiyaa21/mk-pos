@@ -3,7 +3,7 @@
 Tanggal: 8 Desember 2026
 Project: `D:\\xampp\\htdocs\\mk-pos-main`
 Branch: `prototype/frontend-v2`
-HEAD: `2709215 feat: align frontend navigation and responsive layout with prototype v2`
+Baseline sebelum finalisasi dokumentasi: `12fbafa850148386b94ad30c5b75e7169973747a` (`wip: hand over prototype v2 through p3.1`). Finalisasi dokumentasi belum dibuat sebagai commit.
 
 ## Status dan scope
 
@@ -13,11 +13,11 @@ Prototype frontend untuk pencatatan mutasi barang dan transaksi penjualan barang
 - P1 — completed and approved.
 - P2 — completed and accepted.
 - P2.1 — completed and accepted; manual retest pengguna 21 PASS, 0 FAIL.
-- P3 — **IMPLEMENTED, PENDING MANUAL ACCEPTANCE**.
-- P3.1 — **IMPLEMENTED, READY FOR MANUAL ACCEPTANCE**.
+- P3 — **COMPLETED — ACCEPTED**; manual acceptance pengguna 41 PASS, 0 FAIL.
+- P3.1 — **COMPLETED — ACCEPTED**; targeted retest pengguna 7 PASS, 0 FAIL.
 - P4A sampai P7 — belum dimulai.
 
-Manual browser acceptance P3 belum dilakukan. P4A belum dimulai. Mock authentication hanya simulasi frontend dan bukan production security.
+Manual browser acceptance dilakukan oleh pengguna melalui browser PC kantor pada 8 Desember 2026. P4A belum dimulai. Mock authentication hanya simulasi frontend dan bukan production security.
 
 ## Approved business requirements
 
@@ -55,7 +55,7 @@ Multiple role menggunakan union permission eksplisit dan default-deny. POS untuk
 - Worktree prototype: `D:/xampp/htdocs/mk-pos-main` → `prototype/frontend-v2`.
 - Other worktree: `D:/xampp/htdocs/mk-pos` → `develop/frontend-readiness`; jangan disentuh.
 - `package-lock.json` tersedia dan harus disertakan. `node_modules/` tidak perlu dipindahkan.
-- Current work is uncommitted on top of HEAD `2709215`.
+- Working tree pada baseline handover `12fbafa` bersih sebelum finalisasi dokumentasi.
 
 ## P2/P2.1 and P3/P3.1 context
 
@@ -86,7 +86,9 @@ Negative-test-only fixtures: `inactive-test`, `kasir-mk3`, `multi-role-mk3`.
 
 Latest checks passed: `go test ./...`, `go vet ./...`, `go build ./...`, Node mock-auth tests (8 passed, 0 failed), `node --check` on changed JavaScript, `npm run build:css` with Tailwind 4.3.5, and `git diff --check`.
 
-Browser testing was not performed by Codex. P3 manual acceptance remains pending.
+Browser testing tersebut dilakukan oleh pengguna, bukan oleh Codex. P3/P3.1 manual acceptance telah diterima.
+
+P3-UI-001 Mobile Table Horizontal Scrolling ditutup sebagai **CLOSED — NOT REPRODUCIBLE**. Runtime diagnosis dan targeted retest pengguna menunjukkan seluruh tujuh halaman tabel PASS; tidak ada perubahan source code atau CSS.
 
 ## Manual acceptance checklist
 
@@ -135,7 +137,7 @@ Verify Codex skills are available on the office PC before agent-assisted work co
 
 ## Continue after transfer
 
-Verify branch, HEAD, status, and all uncommitted P3/P3.1 files. Run the verification commands, perform P3/P3.1 manual browser acceptance, record acceptance in `docs/prototype/progress.md`, and only then plan the next batch. Do not begin P4A during handover.
+Handover laptop ke PC kantor selesai. P3/P3.1 acceptance telah dicatat di `docs/prototype/progress.md`. Tidak diperlukan P3.2. Batch berikutnya yang dapat direncanakan setelah persetujuan pengguna adalah P4A — Mutasi Keluar.
 
 ## Recommended WIP handover staging
 
