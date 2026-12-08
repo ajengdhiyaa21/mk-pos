@@ -114,3 +114,16 @@ Targeted retest pengguna pada tujuh halaman tabel: 7/7 PASS. Root cause awal tid
 
 Migrasi development dari laptop ke PC kantor selesai. Skill utama tersedia berdasarkan pemeriksaan handover. Batasan mock authentication, backend/API/database, action-level authorization, actual data filtering, negative fixture manual coverage, dan reproducibility compiled CSS tetap berlaku. P4A belum dimulai.
 
+## P4A — Mutasi Keluar
+
+Status: **P4A PLAN APPROVED, READY FOR PLANNING BASELINE COMMIT**.
+
+Final user approval: 8 Desember 2026. Business rules: **10/10 APPROVED**. Final technical approvals: **5/5 APPROVED**. Design specification dan implementation plan: **APPROVED**. Execution method: **Native Execution** dengan checkpoint internal C1–C4. Additional revision: **NONE**.
+
+Dokumen desain: `docs/superpowers/specs/2026-12-08-p4a-mutation-out-design.md`.
+Implementation plan: `docs/superpowers/plans/2026-12-08-p4a-mutation-out.md`.
+
+P4A mempertahankan mock authentication P3, menggunakan `localStorage` untuk dokumen mutasi prototype, dan tidak mengimplementasikan P4B, backend, inventory, FIFO, master data, atau POS linkage. Seed hanya pada inisialisasi pertama; reset terkonfirmasi menghasilkan empty state dan mempertahankan initialized state agar seed tidak muncul kembali. Ownership menggunakan permission P3 + assigned outlet scope, dengan creator identity sebagai metadata. Open decisions bisnis yang belum diselesaikan tetap dipertahankan.
+
+P4A-C1: **READY TO START**. P4A-C2, P4A-C3, dan P4A-C4: **NOT STARTED**. P4B: **NOT STARTED**. Overall roadmap progress: **40%**, berdasarkan jumlah batch yang selesai dan diterima.
+

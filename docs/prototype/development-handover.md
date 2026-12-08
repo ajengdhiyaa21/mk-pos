@@ -15,7 +15,8 @@ Prototype frontend untuk pencatatan mutasi barang dan transaksi penjualan barang
 - P2.1 — completed and accepted; manual retest pengguna 21 PASS, 0 FAIL.
 - P3 — **COMPLETED — ACCEPTED**; manual acceptance pengguna 41 PASS, 0 FAIL.
 - P3.1 — **COMPLETED — ACCEPTED**; targeted retest pengguna 7 PASS, 0 FAIL.
-- P4A sampai P7 — belum dimulai.
+- P4A — plan approved, P4A-C1 ready to start; implementation belum dimulai.
+- P4B sampai P7 — belum dimulai.
 
 Manual browser acceptance dilakukan oleh pengguna melalui browser PC kantor pada 8 Desember 2026. P4A belum dimulai. Mock authentication hanya simulasi frontend dan bukan production security.
 
@@ -138,6 +139,8 @@ Verify Codex skills are available on the office PC before agent-assisted work co
 ## Continue after transfer
 
 Handover laptop ke PC kantor selesai. P3/P3.1 acceptance telah dicatat di `docs/prototype/progress.md`. Tidak diperlukan P3.2. Batch berikutnya yang dapat direncanakan setelah persetujuan pengguna adalah P4A — Mutasi Keluar.
+
+P4A final user approval tercatat pada 8 Desember 2026: business rules 10/10 approved, technical approvals 5/5 approved, design specification dan implementation plan approved, Native Execution dengan checkpoint C1–C4, additional revision none. P4A-C1 ready to start setelah planning baseline commit; P4A-C2/C3/C4 dan P4B belum dimulai. Temporary prototype routing tetap berbeda dari routing resmi perusahaan yang masih open decision.
 
 ## Recommended WIP handover staging
 
