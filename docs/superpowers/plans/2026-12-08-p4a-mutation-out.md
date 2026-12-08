@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-08-p4a-mutation-out-design.md`; active business requirements in `docs/prototype/requirements.md`.
 
-**Approval:** Approved by user on 8 Desember 2026; technical approvals 5/5; additional revision none. Execution method: Native Execution with internal checkpoints P4A-C1 through P4A-C4. Implementation has not started.
+**Approval:** Approved by user on 8 Desember 2026; technical approvals 5/5; additional revision none. Execution method: Native Execution with internal checkpoints P4A-C1 through P4A-C4. P4A-C1 **COMPLETED — ACCEPTED** pada 2026-12-08 setelah remediation 7/7 findings. C2 **READY AFTER C1 COMMIT AND PUSH**; C3–C4 belum dimulai.
 
 ## Global Constraints
 
@@ -240,6 +240,20 @@ Checkpoints are internal gates within P4A and do not create additional roadmap b
 - **Acceptance criteria:** all seven mappings work; IDs/numbers are stable; empty/incomplete drafts are representable; invalid send data is rejected; seed is idempotent; reset is explicit and yields empty state.
 - **Stop condition:** any schema, scope, numbering, storage, or domain test fails; do not touch UI tasks.
 - **Handoff report:** test command/output, exported interfaces, storage namespace/schema, known localStorage concurrency limitation, and changed-file list.
+
+#### C1 remediation record
+
+Targeted review menemukan tujuh finding: scope-preserving write, strict persisted schema, initialization write failure, seed numbering collision, creator/outlet consistency, unavailable-storage classification, dan regression coverage. Remediation menambahkan repository-level operations `listDocuments`, `readDocumentById`, `createDraft`, `updateDraft`, `deleteDraft`, `directSend`, dan `sendDraft`; memperketat persisted envelope/document/item validation; memindahkan initialized state dan numbering metadata ke satu envelope; serta mempertahankan reset empty state tanpa reseed. Low-level `writeDocuments` dipertahankan untuk storage seam dan bukan kontrak UI application-facing.
+
+Verification aktual setelah remediation: **18/18 mutation tests dan 26/26 seluruh Node tests PASS**, syntax checks PASS, `go test -count=1 ./...`, `go vet ./...`, dan `go build ./...` PASS. Explicit user acceptance **5/5 APPROVED** pada 2026-12-08. Browser acceptance **NOT TESTED** dan UI integration tetap berada di checkpoint berikutnya. localStorage tetap bukan transactional database dan concurrent read-modify-write lintas tab/browser/perangkat belum dijamin.
+
+#### C1 acceptance record
+
+P4A-C1 Task 1–3: **COMPLETED — ACCEPTED**. C1 implementation baseline: `6db073124a7abd4c676c2da14916833e9d37d589`; implementation commit dan push masih **PENDING** dan tidak diklaim telah dibuat. `numbering.usedNumbers` dipertahankan saat reset bersama `initialized: true`; karena itu nomor lama tidak digunakan ulang dan seed tidak muncul kembali setelah refresh. Remaining business decisions, temporary routing distinction, mock-auth limitation, dan reset UI authority tetap dipertahankan.
+
+Mutation test evidence (18/18): temporary routing accepts approved origins and rejects unsupported origins; document schema separates stable internal ID and display number; draft creation allocates a stable number and send enforces scope and submission rules; number allocator increments by origin and date and does not reuse deleted sequence; draft validation accepts empty items but requires identity scope and routing; submission validation enforces category, asset, unit and quantity rules; irrelevant conditional fields are removed during normalization; quantity grouping keeps units separate and normalizes custom labels; lifecycle permits draft to sent and rejects reverse transition; storage initializes seed once, persists documents, scopes reads and resets to empty; malformed storage is reported without overwrite; repository preserves unrelated outlets and enforces document scope; repository lifecycle revalidates latest status and preserves number on update; direct send persists a sent document only after submission validation; invalid persisted status is rejected instead of normalized to Draft; invalid persisted numbering metadata is rejected; invalid seed is rejected without initializing the namespace; storage failures return errors without false success.
+
+Finding mapping: C1-F01 is covered by repository scope preservation and lifecycle tests; C1-F02 by invalid persisted status, numbering metadata, malformed storage, and invalid seed tests; C1-F03 by storage failure/no-false-success tests; C1-F04 by allocator, seed, and numbering metadata tests; C1-F05 by draft scope validation and repository scope tests; C1-F06 by malformed storage and storage failure tests; C1-F07 by the complete 18-test mutation suite and 26-test Node regression suite.
 
 ### P4A-C2 — Mutation Form & Draft (Task 4)
 

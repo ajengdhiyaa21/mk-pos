@@ -15,10 +15,10 @@ Prototype frontend untuk pencatatan mutasi barang dan transaksi penjualan barang
 - P2.1 — completed and accepted; manual retest pengguna 21 PASS, 0 FAIL.
 - P3 — **COMPLETED — ACCEPTED**; manual acceptance pengguna 41 PASS, 0 FAIL.
 - P3.1 — **COMPLETED — ACCEPTED**; targeted retest pengguna 7 PASS, 0 FAIL.
-- P4A — plan approved, P4A-C1 ready to start; implementation belum dimulai.
+- P4A-C1 — **COMPLETED — ACCEPTED** pada 2026-12-08; remediation findings 7/7 resolved. P4A-C2 **READY AFTER C1 COMMIT AND PUSH**; C3/C4 dan P4B belum dimulai.
 - P4B sampai P7 — belum dimulai.
 
-Manual browser acceptance dilakukan oleh pengguna melalui browser PC kantor pada 8 Desember 2026. P4A belum dimulai. Mock authentication hanya simulasi frontend dan bukan production security.
+Manual browser acceptance dilakukan oleh pengguna melalui browser PC kantor pada 8 Desember 2026. P4A-C1 telah diterima pengguna; browser acceptance untuk UI C1 **NOT TESTED** dan deferred ke UI checkpoints. Mock authentication hanya simulasi frontend dan bukan production security.
 
 ## Approved business requirements
 
@@ -140,7 +140,15 @@ Verify Codex skills are available on the office PC before agent-assisted work co
 
 Handover laptop ke PC kantor selesai. P3/P3.1 acceptance telah dicatat di `docs/prototype/progress.md`. Tidak diperlukan P3.2. Batch berikutnya yang dapat direncanakan setelah persetujuan pengguna adalah P4A — Mutasi Keluar.
 
-P4A final user approval tercatat pada 8 Desember 2026: business rules 10/10 approved, technical approvals 5/5 approved, design specification dan implementation plan approved, Native Execution dengan checkpoint C1–C4, additional revision none. P4A-C1 ready to start setelah planning baseline commit; P4A-C2/C3/C4 dan P4B belum dimulai. Temporary prototype routing tetap berbeda dari routing resmi perusahaan yang masih open decision.
+P4A final user approval tercatat pada 8 Desember 2026: business rules 10/10 approved, technical approvals 5/5 approved, design specification dan implementation plan approved, Native Execution dengan checkpoint C1–C4, additional revision none. P4A-C1 telah diimplementasikan dan diremediasi setelah planning baseline commit; P4A-C2/C3/C4 dan P4B belum dimulai. Temporary prototype routing tetap berbeda dari routing resmi perusahaan yang masih open decision.
+
+P4A-C1 remediation tercatat setelah targeted code review: scope-preserving repository operations, strict persisted schema validation, single-envelope initialized/numbering/documents persistence, seed collision validation, creator/outlet consistency, dan safe storage error handling telah diimplementasikan. Verification aktual: **18/18 mutation tests dan 26/26 seluruh Node tests PASS**, JavaScript syntax checks PASS, Go test/vet/build PASS. Explicit user acceptance **5/5 APPROVED** pada 2026-12-08. C1 berstatus **COMPLETED — ACCEPTED**. Reset mempertahankan `numbering.usedNumbers` dan `initialized: true`, sehingga nomor lama tidak digunakan ulang dan seed tidak muncul kembali setelah refresh. Reset authority melalui UI tetap deferred.
+
+### C1 repository contract for C2/C3
+
+`listDocuments(storage, identity)` dan `readDocumentById(storage, identity, documentId)` mengembalikan dokumen yang telah di-scope atau error storage. `createDraft(storage, input, identity, clock)`, `updateDraft(storage, documentId, patch, identity, clock)`, `deleteDraft(storage, documentId, identity)`, `directSend(storage, input, identity, clock)`, dan `sendDraft(storage, documentId, identity, clock)` mengembalikan `{ ok, document?, error?, errors? }`. Semua operation memvalidasi permission/outlet/lifecycle dan membaca envelope terbaru.
+
+UI C2/C3 wajib menggunakan operation scoped tersebut. UI tidak boleh memanggil `writeDocuments()` secara langsung; fungsi tersebut adalah low-level storage seam untuk internal persistence/testing. UI juga tidak boleh menduplikasi business validation domain. Tidak ada permission baru dan reset tetap internal maintenance operation.
 
 ## Recommended WIP handover staging
 

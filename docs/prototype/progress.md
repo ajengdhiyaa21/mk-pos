@@ -112,11 +112,11 @@ Source-level audit mengonfirmasi wrapper `overflow-x-auto`, minimum width tabel,
 
 Targeted retest pengguna pada tujuh halaman tabel: 7/7 PASS. Root cause awal tidak terkonfirmasi. Tidak ada perubahan source code atau CSS yang diperlukan. Total acceptance dan targeted retest: **48 PASS, 0 FAIL**.
 
-Migrasi development dari laptop ke PC kantor selesai. Skill utama tersedia berdasarkan pemeriksaan handover. Batasan mock authentication, backend/API/database, action-level authorization, actual data filtering, negative fixture manual coverage, dan reproducibility compiled CSS tetap berlaku. P4A belum dimulai.
+Migrasi development dari laptop ke PC kantor selesai. Skill utama tersedia berdasarkan pemeriksaan handover. Batasan mock authentication, backend/API/database, action-level authorization, actual data filtering, negative fixture manual coverage, dan reproducibility compiled CSS tetap berlaku. P4A-C1 telah diimplementasikan; C2–C4 belum dimulai.
 
 ## P4A — Mutasi Keluar
 
-Status: **P4A PLAN APPROVED, READY FOR PLANNING BASELINE COMMIT**.
+Status: **P4A-C1 IMPLEMENTED — REMEDIATED AND VERIFIED, PENDING USER ACCEPTANCE**.
 
 Final user approval: 8 Desember 2026. Business rules: **10/10 APPROVED**. Final technical approvals: **5/5 APPROVED**. Design specification dan implementation plan: **APPROVED**. Execution method: **Native Execution** dengan checkpoint internal C1–C4. Additional revision: **NONE**.
 
@@ -125,5 +125,13 @@ Implementation plan: `docs/superpowers/plans/2026-12-08-p4a-mutation-out.md`.
 
 P4A mempertahankan mock authentication P3, menggunakan `localStorage` untuk dokumen mutasi prototype, dan tidak mengimplementasikan P4B, backend, inventory, FIFO, master data, atau POS linkage. Seed hanya pada inisialisasi pertama; reset terkonfirmasi menghasilkan empty state dan mempertahankan initialized state agar seed tidak muncul kembali. Ownership menggunakan permission P3 + assigned outlet scope, dengan creator identity sebagai metadata. Open decisions bisnis yang belum diselesaikan tetap dipertahankan.
 
-P4A-C1: **READY TO START**. P4A-C2, P4A-C3, dan P4A-C4: **NOT STARTED**. P4B: **NOT STARTED**. Overall roadmap progress: **40%**, berdasarkan jumlah batch yang selesai dan diterima.
+P4A-C1: **COMPLETED — ACCEPTED** pada 2026-12-08. Tujuh remediation findings: **7/7 RESOLVED**. Repository-level scope/lifecycle dan single storage envelope: **IMPLEMENTED AND VERIFIED**. P4A-C2: **READY AFTER C1 COMMIT AND PUSH**. P4A-C3/C4 dan P4B: **NOT STARTED**. Overall P4A: **IN PROGRESS**. Overall roadmap progress tetap **40%**, berdasarkan jumlah batch yang selesai dan diterima.
+
+### P4A-C1 — Core Mutation Foundation
+
+Implementasi Native Execution pada enam file JavaScript baru mencakup schema/routing/numbering, versioned localStorage envelope `mk-pos.prototype-v2.mutations`, seed/reset maintenance operation, strict persisted-data validation, repository-level create/update/delete/direct-send/submit operations, outlet scope, lifecycle, dan quantity grouping. Remediation C1 memperbaiki scope-preserving writes, invalid persisted schema handling, storage failure contract, seed numbering metadata, dan creator/outlet consistency.
+
+Regression verification aktual: mutation tests **18/18 PASS** dan seluruh Node tests **26/26 PASS**, JavaScript syntax checks **PASS**, `go test -count=1 ./...`, `go vet ./...`, dan `go build ./...` **PASS**. Explicit user acceptance: **5/5 APPROVED** pada 2026-12-08. Tidak ada UI, template, CSS, dependency, authentication, atau permission matrix yang diubah. Browser acceptance **NOT TESTED**, deferred ke UI checkpoints.
+
+Numbering setelah reset: `numbering.usedNumbers` dipertahankan dalam envelope; nomor lama tidak dapat digunakan ulang. `initialized: true` juga dipertahankan, sehingga seed tidak muncul kembali setelah refresh. Reset tetap internal prototype maintenance operation tanpa UI.
 
