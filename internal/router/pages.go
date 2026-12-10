@@ -19,6 +19,6 @@ var pages = []Page{
 	{Key: "pos", Path: "/pos", Title: "POS Kasir", Location: "MK2 — Pusat Barat", Active: "pos"},
 	{Key: "sales-history", Path: "/riwayat-penjualan", Title: "Riwayat Penjualan", Location: "Head Office (MK2 & MK5)", Active: "sales-history"},
 	{Key: "sales-report", Path: "/laporan-penjualan", Title: "Laporan Penjualan", Location: "Head Office (MK2 & MK5)", Active: "sales-report"},
-	{Key: "outlet-contribution", Path: "/kontribusi-outlet", Title: "Kontribusi Outlet", Location: "Head Office (MK2 & MK5)", Active: "outlet-contribution"},
+	{Key: "laporan-mutasi", Path: "/laporan-mutasi", Title: "Laporan Mutasi Antar Outlet", Location: "Head Office (MK2 & MK5)", Active: "mutation-report"},
 	{Key: "activity-log", Path: "/log-aktivitas", Title: "Log Aktivitas", Location: "Head Office (MK2 & MK5)", Active: "activity-log"},
 }
