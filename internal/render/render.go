@@ -35,11 +35,9 @@ func (r *Renderer) load(page string) (*template.Template, error) {
 			return t, nil
 		}
 	}
-	files := []string{
-		"templates/layouts/base.html",
-		"templates/partials/sidebar.html",
-		"templates/partials/header.html",
-		path.Join("templates/pages", page+".html"),
+	files := []string{"templates/layouts/base.html", "templates/partials/sidebar.html", "templates/partials/header.html", path.Join("templates/pages", page+".html")}
+	if page == "login" || page == "access-denied" {
+		files = []string{"templates/layouts/login.html", path.Join("templates/pages", page+".html")}
 	}
 	t, err := template.ParseFS(r.fsys, files...)
 	if err != nil {
@@ -61,8 +59,12 @@ func (r *Renderer) HTML(c *gin.Context, status int, page string, data gin.H) {
 		return
 	}
 	data["AssetVersion"] = r.assetVersion
+	layout := "base"
+	if page == "login" || page == "access-denied" {
+		layout = "login"
+	}
 	var buf bytes.Buffer
-	if err := t.ExecuteTemplate(&buf, "base", data); err != nil {
+	if err := t.ExecuteTemplate(&buf, layout, data); err != nil {
 		c.String(http.StatusInternalServerError, err.Error())
 		return
 	}

@@ -12,7 +12,7 @@
 </head>
 <body class="min-h-screen bg-[#f7f8fa] text-slate-800" data-page="{{.Key}}">
   <div class="min-h-screen text-slate-800">
-    <div class="flex min-h-screen">
+    <div class="flex min-h-screen" data-auth-workspace hidden>
       {{template "sidebar" .}}
       <div class="min-w-0 flex-1">
         {{template "header" .}}

@@ -13,6 +13,8 @@
 
 Each batch requires verification and user acceptance before the next batch begins. Checkpoints inside a batch do not become additional roadmap batches.
 
+P3 completed and accepted after final manual acceptance and visual regression: 73/73 PASS. P4A — Mutasi Keluar remains not started.
+
 ## Visual rule
 
 Every batch must preserve the visual baseline from `main` unless a visual change is directly required by approved functionality, responsive behavior, or accessibility.

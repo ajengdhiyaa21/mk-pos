@@ -21,4 +21,6 @@ var pages = []Page{
 	{Key: "sales-report", Path: "/laporan-penjualan", Title: "Laporan Penjualan", Location: "Head Office (MK2 & MK5)", Active: "sales-report"},
 	{Key: "laporan-mutasi", Path: "/laporan-mutasi", Title: "Laporan Mutasi Antar Outlet", Location: "Head Office (MK2 & MK5)", Active: "mutation-report"},
 	{Key: "activity-log", Path: "/log-aktivitas", Title: "Log Aktivitas", Location: "Head Office (MK2 & MK5)", Active: "activity-log"},
+	{Key: "login", Path: "/login", Title: "Masuk", Location: "", Active: ""},
+	{Key: "access-denied", Path: "/akses-ditolak", Title: "Akses Ditolak", Location: "", Active: ""},
 }
