@@ -349,3 +349,6 @@ Each checkpoint has a mandatory user gate:
 6. Stop and wait for explicit user approval before starting the next checkpoint.
 
 C1 may modify only foundation modules/tests and must not modify templates, page controllers, CSS, or shared authentication. C2/C3 must preserve the main visual baseline. No commit, push, or merge is authorized by the plan.
+## C2 additive contract amendment
+
+The approved C2 remediation adds two document-level fields without changing schema version or migrating existing storage: `shipmentAt` stores the user-selected operational shipment date/time as an ISO instant derived from the browser's local `datetime-local` value, while `senderName` stores the trimmed free-text operational sender. They remain distinct from authenticated `creator` and generated `createdAt`, `updatedAt`, and `sentAt` metadata. New documents default shipmentAt to now and senderName to empty; legacy documents remain readable without fabricated historical values. Draft validation permits incomplete values, while submission validation requires a valid shipmentAt and nonblank senderName. Both fields participate in direct-send retry canonical comparison.

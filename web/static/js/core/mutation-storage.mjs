@@ -32,6 +32,8 @@ function retryFingerprint(document) {
     destinationOutlet: document.destinationOutlet,
     shippingNotes: document.shippingNotes,
     nominal: document.nominal,
+    shipmentAt: document.shipmentAt,
+    senderName: document.senderName,
     items: document.items.map((item) => ({ id: item.id, category: item.category, name: item.name, condition: item.condition, quantity: item.quantity, unit: item.unit, customUnit: item.customUnit, assetNumber: item.assetNumber, bundleInfo: item.bundleInfo })),
   });
 }
@@ -55,7 +57,7 @@ export function createDraft(storage, input, identity, clock) {
   if (!actorAllowed(identity)) return fail('unauthorized', 'Aktor tidak memiliki akses mutasi keluar.');
   const parsed = parse(storage); if (!parsed.ok) return parsed;
   try {
-    const document = normalizeDocument({ ...makeDraft(input, trusted(identity), clock, [...parsed.data.documents, ...parsed.data.numbering.usedNumbers.map((number) => ({ number }))]), items: input?.items || [], shippingNotes: input?.shippingNotes ?? '', nominal: input?.nominal ?? null });
+    const document = normalizeDocument({ ...makeDraft(input, trusted(identity), clock, [...parsed.data.documents, ...parsed.data.numbering.usedNumbers.map((number) => ({ number }))]), items: input?.items || [], shipmentAt: input?.shipmentAt ?? null, senderName: input?.senderName ?? '', shippingNotes: input?.shippingNotes ?? '', nominal: input?.nominal ?? null });
     const validation = validateDraft(document); if (!validation.ok) return { ...fail('invalid-input', 'Draft tidak valid.'), errors: validation.errors };
     const result = persistData(storage, { ...parsed.data, documents: [...parsed.data.documents, document], numbering: { usedNumbers: [...new Set([...parsed.data.numbering.usedNumbers, document.number])] } });
     return result.ok ? { ok: true, document } : result;
@@ -82,7 +84,7 @@ export function sendDraft(storage, documentId, identity, clock = () => new Date(
 export function directSend(storage, input, identity, clock = () => new Date().toISOString()) {
   if (!actorAllowed(identity)) return fail('unauthorized', 'Aktor tidak memiliki akses mutasi keluar.'); const parsed = parse(storage); if (!parsed.ok) return parsed;
   try {
-    const draft = makeDraft(input, trusted(identity), clock, [...parsed.data.documents, ...parsed.data.numbering.usedNumbers.map((number) => ({ number }))]); const candidate = normalizeDocument({ ...draft, id: input?.documentId || draft.id, items: input?.items || [], shippingNotes: input?.shippingNotes ?? '', nominal: input?.nominal ?? null }); const validation = validateForSend(candidate); if (!validation.ok) return { ...fail('invalid-input', 'Dokumen belum memenuhi validasi pengiriman.'), errors: validation.errors };
+  const draft = makeDraft(input, trusted(identity), clock, [...parsed.data.documents, ...parsed.data.numbering.usedNumbers.map((number) => ({ number }))]); const candidate = normalizeDocument({ ...draft, id: input?.documentId || draft.id, items: input?.items || [], shipmentAt: input?.shipmentAt ?? null, senderName: input?.senderName ?? '', shippingNotes: input?.shippingNotes ?? '', nominal: input?.nominal ?? null }); const validation = validateForSend(candidate); if (!validation.ok) return { ...fail('invalid-input', 'Dokumen belum memenuhi validasi pengiriman.'), errors: validation.errors };
     if (input?.documentId) { const existing = owned(parsed.data, identity, input.documentId); if (existing?.status === 'Dalam Pengiriman') return retryFingerprint(existing) === retryFingerprint(candidate) ? { ok: true, document: existing, idempotent: true } : fail('duplicate', 'Identitas dokumen sudah digunakan dengan data berbeda.'); if (existing) return fail('duplicate', 'Identitas dokumen sudah digunakan.'); }
     const sent = makeSent(candidate, trusted(identity), clock); const result = persistData(storage, { ...parsed.data, documents: [...parsed.data.documents, sent], numbering: { usedNumbers: [...new Set([...parsed.data.numbering.usedNumbers, sent.number])] } }); return result.ok ? { ok: true, document: sent } : result;
   } catch (error) { return fail('invalid-input', error.message); }

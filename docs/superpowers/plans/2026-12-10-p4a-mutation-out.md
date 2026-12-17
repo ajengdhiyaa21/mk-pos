@@ -169,3 +169,6 @@ Technical limitations: browser automation is unavailable; LocalStorage quota/cor
 Before every checkpoint: verify workspace, branch, and tree; execute only that checkpoint; run its tests; review actual changed files and visual impact; report results and limitations; then stop and wait for explicit user approval. C1 must not modify templates, page controllers, CSS, or shared authentication. C2/C3 must preserve the approved main visual baseline. No commit, push, or merge is authorized by this plan.
 
 P4A-C1 implementation is authorized by the user's final design approval; subsequent checkpoints remain explicitly approval-gated.
+## C2 remediation amendment
+
+Implement the approved additive `shipmentAt` and `senderName` fields through the existing C1 schema/storage/domain contracts. Preserve schema version 1 and legacy documents; do not reset or migrate storage. Update the existing main-preserved form through stable runtime hooks: trusted origin, routed destination, editable date/time, free-text sender, eight-column table, mandatory indicators, and main-style action controls. Draft saves remain incomplete-friendly; C3 submission remains disabled. Add focused tests for restoration, invalid values, sender/date validation, stable numbering, and retry conflicts.
