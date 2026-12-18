@@ -29,11 +29,21 @@ func TestListReturnsOrderedEmbeddedMigrations(t *testing.T) {
 	if err != nil {
 		t.Fatalf("List() error = %v", err)
 	}
-	if len(items) != 1 || items[0].Version != 1 || items[0].Name != "000001_foundation" {
-		t.Fatalf("unexpected migrations: %+v", items)
+	want := []string{"000001_foundation", "000002_outlets", "000003_users", "000004_roles", "000005_permissions", "000006_user_roles", "000007_role_permissions"}
+	if len(items) < len(want) {
+		t.Errorf("got %d migrations, need at least %d", len(items), len(want))
 	}
-	if items[0].SQL == "" {
-		t.Fatal("foundation migration is empty")
+	for i, item := range items {
+		if i >= len(want) {
+			break
+		}
+		if item.Version != i+1 || item.Name != want[i] || item.SQL == "" {
+			t.Errorf("unexpected migration %d: %s", item.Version, item.Name)
+		}
+		// The identity DDL contains no string literals or comments with semicolons.
+		if i > 0 && strings.Contains(strings.TrimSuffix(strings.TrimSpace(item.SQL), ";"), ";") {
+			t.Errorf("%s cannot be sent in one single-statement ExecContext", item.Name)
+		}
 	}
 }
 

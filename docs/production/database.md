@@ -47,3 +47,9 @@ Isolated verification on `mk_pos_test` is now available. Migration tracking has 
 ## Verification status
 
 Owner and Codex have verified TCP connectivity to `127.0.0.1:3306`, MariaDB `10.4.32-MariaDB`, database identity `mk_pos_dev`, `utf8mb4`/`utf8mb4_unicode_ci`, account creation, grants, and `mysql.db`/`mysql.global_priv` checks. Passwords are intentionally not recorded. Both migrations and safe rerun passed; application runtime and readiness passed against the real database. The XAMPP 10.4.32 environment remains development-only and is not a production version recommendation.
+
+## MVP-1B identity/outlet schema
+
+Migrations `000002_outlets.sql` through `000007_role_permissions.sql` are additive single-statement migrations in dependency order. They create `mk_pos_outlets`, `mk_pos_users`, `mk_pos_roles`, `mk_pos_permissions`, `mk_pos_user_roles`, and `mk_pos_role_permissions`. A user has one required `outlet_id`; multiple roles and role permissions use composite-key junction tables. No login, session, password, or official master data is created by these migrations. The identity repository loads user, outlet status, roles, and permissions in one repeatable-read transaction and requires an outlet ID for scoped reads. The pure evaluator is default-deny for inactive users, outlets, roles, permissions, and unknown codes. Integration tests are opt-in and target `mk_pos_test`; normal startup never loads fixtures.
+
+MVP-1B was owner-accepted with limitations on 2026-12-18. MVP-1C must verify repository updates, actual relational constraint rejection, and concurrent identity consistency before independent approval is considered.

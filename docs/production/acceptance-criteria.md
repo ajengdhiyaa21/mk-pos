@@ -37,6 +37,16 @@ The approved main-preserved header, sidebar, typography, colors, spacing, and co
 - Independent review: NOT VERIFIED because the bounded reviewer attempt timed out.
 - Development policy: feature/milestone delivery with proportional risk-based testing; independent approval for MVP-1A is deferred to MVP-1C and is not treated as PASS.
 
+## MVP-1B foundation criteria
+
+- One required outlet assignment per user; no outlet switcher.
+- Multiple roles per user and multiple permissions per role use unique junction relations.
+- Server-side permission evaluation is default-deny; inactive records and unknown permissions deny.
+- Scoped repository reads require the assigned outlet.
+- Official outlet/role masters remain pending; fixtures are development-only and opt-in.
+
+MVP-1B owner acceptance: ACCEPTED WITH LIMITATIONS on 2026-12-18. The following remain MVP-1C verification gaps and are not PASS: repository update operations, actual FK/unique constraint rejection, concurrent identity consistency, and independent approval.
+
 ## MVP-1A verification record
 
 - Real MariaDB connection and database identity: PASS.

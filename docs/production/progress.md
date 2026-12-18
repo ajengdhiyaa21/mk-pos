@@ -102,3 +102,22 @@ Source implementation completed for database infrastructure; database provisioni
 - Independent review: NOT VERIFIED; bounded reviewer attempt timed out. This remains a review-process limitation, not an unreported approval.
 - Final closure policy: MVP-1A technical verification is complete; independent approval is intentionally deferred to the MVP-1C milestone. This is not recorded as an independent-review PASS.
 - Opt-in integration command: set `MVP1A_DB_INTEGRATION=true`, `APP_ENV=development`, loopback `DB_HOST=127.0.0.1`, `DB_APPROVED_NAME=mk_pos_test`, and `DB_USER=mk_pos_test_migrator`, then run `go test ./internal/db/migrations -run 'TestActualPartialFailureLeavesDurablePendingState|TestConcurrentRunnersSerializeOnIsolatedDatabase' -count=1 -v`. The tests fail closed if the target is not exactly `mk_pos_test`; they require provisioned empty-password test credentials and owner cleanup of the generated fixture table afterward. Run only for milestone-end integration verification, not every unit-test cycle.
+- Owner accepted MVP-1A with limitations on 2026-12-18. Independent approval remains deferred to MVP-1C; Codex Security scan remains deferred; remote TLS integration remains deferred to production readiness; account restart persistence remains deferred; previous account disappearance remains UNKNOWN ROOT CAUSE.
+- Preservation commit: `35e15398be6f06d6c06a894edc591e714012be40` (`feat: establish production database and backend foundation`). Unrelated `access-denied.html` and `.superpowers/` remain outside that commit.
+- MVP-1B implementation started without a commit: additive identity/outlet migration, pure identity models/default-deny permission evaluation, and outlet-scoped SQL repository boundary. Login/session/authentication and frontend changes remain out of scope.
+
+## MVP-1B focused remediation — 2026-12-18
+
+- HIGH-01 resolved: the original multi-statement migration was replaced by six single-statement migrations `000002`–`000007`; no MultiStatements option was enabled.
+- MEDIUM-01 resolved: inactive outlet status is loaded and enforced by default-deny permission evaluation.
+- MEDIUM-02 resolved: scoped identity and permissions are loaded through one repeatable-read transaction, including outlet status.
+- MEDIUM-03 resolved for the current foundation scope: repository create/lookup and relationship persistence methods exist; isolated opt-in integration verified create, relation loading, outlet mismatch denial, inactive outlet denial, and cleanup.
+- Isolated database `mk_pos_test` migration execution: PASS; versions 1–7 applied once and safe rerun completed without duplicate tracking.
+- Isolated identity repository integration: PASS; test records were removed and zero test users/outlets remained afterward.
+- MVP-1B remains uncommitted and not owner-accepted. Independent approval remains deferred to MVP-1C.
+
+## MVP-1B owner acceptance and MVP-1C verification — 2026-12-18
+
+- Owner accepted MVP-1B with limitations and authorized local checkpoint commit.
+- Evidence accepted: migrations 1–7 on `mk_pos_test`, safe rerun, repository create/read, multi-role loading, outlet isolation, inactive outlet rejection, cleanup, Go and Node regression.
+- Verification gaps carried into MVP-1C: repository update operations, actual FK/unique rejection, concurrent identity consistency, and independent approvals for MVP-1A/MVP-1B.

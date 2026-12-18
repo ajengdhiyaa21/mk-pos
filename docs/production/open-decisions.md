@@ -28,3 +28,5 @@ Independent review remains NOT VERIFIED after one bounded timeout; it has not be
 Owner-approved development alignment: proceed by feature and milestone; resolve Critical/High and security, integrity, or foundation-related Medium findings before advancing; schedule Low findings by impact; consolidate full regression and independent review at milestone boundaries. The frontend may evolve without backend/database changes when stable contracts are preserved.
 
 Prototype-only decisions such as LocalStorage namespace and prototype numbering are not production contracts.
+
+MVP-1B open decisions remain the official outlet master and routing source, account administration ownership, official role/permission ownership, and the production authentication/session policy for MVP-2. These do not block the additive foundation schema or pure default-deny evaluator.

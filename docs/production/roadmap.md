@@ -19,3 +19,7 @@
 8. MVP-7 — UAT, security, backup/restore, and deployment.
 
 MVP-1 is the next implementation checkpoint. It must not create the full transaction schema prematurely; it establishes database infrastructure and identity/outlet foundations.
+
+## MVP-1B — Identity & Outlet Foundation
+
+MVP-1B adds additive outlet, user, role, permission, user-role, and role-permission schema plus scoped repositories and default-deny domain evaluation. It does not implement login, sessions, password authentication, transaction modules, or frontend changes.
