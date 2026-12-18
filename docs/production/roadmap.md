@@ -23,3 +23,9 @@ MVP-1 is the next implementation checkpoint. It must not create the full transac
 ## MVP-1B — Identity & Outlet Foundation
 
 MVP-1B adds additive outlet, user, role, permission, user-role, and role-permission schema plus scoped repositories and default-deny domain evaluation. It does not implement login, sessions, password authentication, transaction modules, or frontend changes.
+
+## MVP-2 — Authentication and authorization
+
+- MVP-2A: Authentication & Session foundation.
+- MVP-2B: Authorization & frontend integration.
+- MVP-2C: Combined verification and acceptance; independent review must complete before MVP-3.

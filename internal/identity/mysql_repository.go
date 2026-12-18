@@ -20,6 +20,18 @@ func (r MySQLRepository) CreateRole(ctx context.Context, role Role) (int64, erro
 func (r MySQLRepository) CreatePermission(ctx context.Context, permission Permission) (int64, error) {
 	return r.insert(ctx, `INSERT INTO mk_pos_permissions (code, name, is_active) VALUES (?, ?, ?)`, permission.Code, permission.Name, permission.Active)
 }
+func (r MySQLRepository) UpdateOutlet(ctx context.Context, outlet Outlet) error {
+	return r.update(ctx, `UPDATE mk_pos_outlets SET code = ?, name = ?, is_active = ? WHERE id = ?`, outlet.Code, outlet.Name, outlet.Active, outlet.ID)
+}
+func (r MySQLRepository) UpdateUser(ctx context.Context, user User) error {
+	return r.update(ctx, `UPDATE mk_pos_users SET username = ?, display_name = ?, outlet_id = ?, is_active = ? WHERE id = ?`, user.Username, user.DisplayName, user.OutletID, user.Active, user.ID)
+}
+func (r MySQLRepository) UpdateRole(ctx context.Context, role Role) error {
+	return r.update(ctx, `UPDATE mk_pos_roles SET code = ?, name = ?, is_active = ? WHERE id = ?`, role.Code, role.Name, role.Active, role.ID)
+}
+func (r MySQLRepository) UpdatePermission(ctx context.Context, permission Permission) error {
+	return r.update(ctx, `UPDATE mk_pos_permissions SET code = ?, name = ?, is_active = ? WHERE id = ?`, permission.Code, permission.Name, permission.Active, permission.ID)
+}
 func (r MySQLRepository) AssignRole(ctx context.Context, userID, roleID int64) error {
 	return r.exec(ctx, `INSERT INTO mk_pos_user_roles (user_id, role_id) VALUES (?, ?)`, userID, roleID)
 }
@@ -38,6 +50,13 @@ func (r MySQLRepository) insert(ctx context.Context, query string, args ...any) 
 	return result.LastInsertId()
 }
 func (r MySQLRepository) exec(ctx context.Context, query string, args ...any) error {
+	if r.DB == nil {
+		return fmt.Errorf("identity repository dependencies are required")
+	}
+	_, err := r.DB.ExecContext(ctx, query, args...)
+	return err
+}
+func (r MySQLRepository) update(ctx context.Context, query string, args ...any) error {
 	if r.DB == nil {
 		return fmt.Errorf("identity repository dependencies are required")
 	}

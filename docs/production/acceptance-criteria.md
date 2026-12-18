@@ -47,6 +47,12 @@ The approved main-preserved header, sidebar, typography, colors, spacing, and co
 
 MVP-1B owner acceptance: ACCEPTED WITH LIMITATIONS on 2026-12-18. The following remain MVP-1C verification gaps and are not PASS: repository update operations, actual FK/unique constraint rejection, concurrent identity consistency, and independent approval.
 
+MVP-1C focused evidence: repository update persistence, duplicate outlet rejection, and invalid outlet foreign-key rejection were verified on `mk_pos_test`; controlled migration 000002–000007 application and safe rerun on `mk_pos_dev` passed. Concurrent identity consistency remains NOT VERIFIED as a dedicated integration scenario; the repository uses a repeatable-read transaction as its implementation control.
+
+MVP-1C concurrent identity scenario is now PASS on `mk_pos_test`: deterministic uncommitted writer change, consistent reader snapshot, post-commit state visibility, inactive-outlet denial, and outlet mismatch denial. Consolidated independent review remains NOT VERIFIED because the bounded reviewer did not return a result.
+
+MVP-1C owner acceptance: ACCEPTED WITH LIMITATIONS on 2026-12-18. Independent approval is deferred to MVP-2C and is not recorded as PASS.
+
 ## MVP-1A verification record
 
 - Real MariaDB connection and database identity: PASS.

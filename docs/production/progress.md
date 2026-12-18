@@ -115,6 +115,22 @@ Source implementation completed for database infrastructure; database provisioni
 - Isolated database `mk_pos_test` migration execution: PASS; versions 1–7 applied once and safe rerun completed without duplicate tracking.
 - Isolated identity repository integration: PASS; test records were removed and zero test users/outlets remained afterward.
 - MVP-1B remains uncommitted and not owner-accepted. Independent approval remains deferred to MVP-1C.
+- Owner accepted MVP-1B with limitations on 2026-12-18 and approved commit `9b6cb30` (`feat: establish identity outlet and permission foundation`).
+- Controlled `mk_pos_dev` migration PASS: versions 000002–000007 applied through the migration entrypoint; the second execution was a safe rerun with no duplicate tracking records.
+- MVP-1C focused constraint integration PASS on `mk_pos_test`: duplicate outlet code and unknown outlet foreign-key writes were rejected; fixtures were cleaned.
+- Remaining MVP-1C gap: concurrent identity change behavior has source-level repeatable-read protection but no dedicated concurrent integration test yet. Independent approval remains deferred to MVP-1C.
+- Repository update operations are now implemented and exercised against `mk_pos_test`; update persistence is PASS. Concurrent identity consistency remains NOT VERIFIED as a dedicated race scenario.
+- MVP-1C dedicated concurrent identity test: PASS on `mk_pos_test`. A writer held an outlet deactivation uncommitted; repository reader observed one pre-commit snapshot, then a subsequent lookup observed the committed inactive outlet and denied permission. Outlet mismatch denial and fixture cleanup also passed.
+- Consolidated independent review: NOT VERIFIED; bounded reviewer execution did not return a result. No independent approval is claimed.
+- Owner accepted MVP-1C with limitations on 2026-12-18. Independent review for MVP-1A, MVP-1B, and MVP-1C is deferred to MVP-2C and remains NOT VERIFIED.
+- MVP-1C mandatory technical verification is PASS: migration versions 1–7 on `mk_pos_dev`, dedicated concurrent identity consistency test, fixture cleanup, and final Go/Node regression.
+- Deferred risks remain: Codex Security scan, remote TLS integration, account restart persistence, and UNKNOWN ROOT CAUSE for the previous account disappearance.
+
+## MVP-2 roadmap transition — 2026-12-18
+
+- MVP-2A: Authentication & Session.
+- MVP-2B: Authorization & Frontend Integration.
+- MVP-2C: Combined Verification & Acceptance; independent review is mandatory before MVP-3.
 
 ## MVP-1B owner acceptance and MVP-1C verification — 2026-12-18
 
