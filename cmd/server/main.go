@@ -1,17 +1,36 @@
 package main
 
 import (
+	"context"
 	"log"
 	"os"
 
+	"mk-pos/internal/config"
+	database "mk-pos/internal/db"
 	"mk-pos/internal/router"
 )
 
 func main() {
-	dev := os.Getenv("APP_ENV") != "production"
+	cfg, err := config.LoadConfig(os.Getenv)
+	if err != nil {
+		log.Fatal(err)
+	}
+	dev := cfg.AppEnv != "production"
 	addr := ":" + envOr("PORT", "8080")
 
-	r, err := router.New(dev)
+	var readiness func(context.Context) error
+	if cfg.AllowOfflineDevelopment {
+		log.Printf("database is explicitly optional for development; readiness will remain unavailable")
+	} else {
+		databaseConn, openErr := database.OpenMySQL(cfg)
+		if openErr != nil {
+			log.Fatal(openErr)
+		}
+		defer databaseConn.Close()
+		readiness = func(ctx context.Context) error { return database.CheckReadiness(ctx, databaseConn) }
+	}
+
+	r, err := router.NewWithReadiness(dev, readiness)
 	if err != nil {
 		log.Fatal(err)
 	}

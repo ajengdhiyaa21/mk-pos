@@ -1,0 +1,49 @@
+# Production Acceptance Criteria
+
+## Cross-cutting
+
+- All protected operations enforce server-side authentication.
+- Authorization is default-deny and outlet-scoped.
+- Multi-role permissions are evaluated server-side.
+- Database writes use explicit transaction boundaries.
+- Failed operations do not report success or leave partial data.
+- Duplicate submissions and concurrent numbering are tested.
+- Monetary calculations are deterministic and persisted appropriately.
+- Audit events exist for security-sensitive and transaction lifecycle actions.
+- Backup and restore are rehearsed before deployment.
+
+## Visual preservation
+
+The approved main-preserved header, sidebar, typography, colors, spacing, and component language remain the visual source of truth. Production backend work must not require a global redesign.
+
+## MVP-1 gate
+
+- MySQL/MariaDB configuration contract documented.
+- Connection pool and health/readiness checks verified.
+- Migrations run from an empty development database.
+- Outlet/user/role/permission schema constraints are verified.
+- Repository integration tests cover unavailable database and rollback behavior.
+- No production credentials are stored in source or committed files.
+- Local development may use empty `mk_pos_app` and `mk_pos_migrator` passwords only with `APP_ENV=development` and `DB_HOST=127.0.0.1`; production and non-local environments must reject empty passwords.
+- Empty-password development mode must still require a live database connection and must not activate offline fallback.
+- `APP_ENV` is explicit and unknown/missing values fail closed.
+- Migration target is independently approved and cannot be selected by `DB_NAME` alone.
+- Migration execution is serialized with a bounded advisory lock.
+- Non-local database configuration requires verified TLS CA and server name.
+- Migration history checksum enforcement is implemented with an additive nullable `checksum CHAR(64)` column, verified SHA-256 backfill for `000001_foundation`, and fail-closed version/name/checksum validation.
+- R1 status: concurrent migration serialization, lock release, actual partial-failure injection, and explicit recovery continuation PASS; security scan DEFERRED because Python is unavailable; remote TLS integration DEFERRED until production infrastructure exists; account-loss root cause UNKNOWN and restart persistence DEFERRED by owner decision.
+- Isolated partial-failure control: PASS for real DDL, durable `pending` detection, unsafe automatic retry prevention, and failure-path advisory lock reacquisition on `mk_pos_test`; latest fixture cleanup is pending one owner/admin action.
+- Operator recovery continuation: PASS after schema/checksum inspection and explicit recovery; no duplicate record or repeated DDL observed.
+- Independent review: NOT VERIFIED because the bounded reviewer attempt timed out.
+- Development policy: feature/milestone delivery with proportional risk-based testing; independent approval for MVP-1A is deferred to MVP-1C and is not treated as PASS.
+
+## MVP-1A verification record
+
+- Real MariaDB connection and database identity: PASS.
+- Application/migrator authentication and grants: PASS.
+- Explicit migration and safe rerun: PASS.
+- InnoDB foundation tables and migration tracking: PASS.
+- Transaction commit/rollback verification: PASS.
+- `/healthz` and `/readyz` with live database: PASS.
+- Automated Go and Node regression: PASS.
+- Development limitation: XAMPP MariaDB 10.4.32 with empty local passwords; not a production configuration.

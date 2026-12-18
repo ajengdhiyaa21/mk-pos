@@ -22,6 +22,14 @@ For new pages, reuse the existing components, colors, typography, spacing, and i
 - Use manual transaction input, mock authentication, role permissions, and assigned outlet scope.
 - Do not implement production authentication, database, or API without separate approval.
 
+## Production-first transition
+
+- The current production development branch is `production/mvp`.
+- Use MySQL/MariaDB for approved production persistence; do not use the POP One database or production credentials during development.
+- Production authentication, server-side authorization, outlet scope, migrations, and transaction boundaries are required for production work.
+- Preserve prototype documentation and `prototype/main-preserved` as historical references; P4A-C2 remains preserved but not accepted.
+- Keep the main-preserved visual design as the frontend source of truth; backend work must not trigger unrelated UI redesign.
+
 ## Working rules
 
 - Do not start the next functional batch before user acceptance of the current batch.
@@ -29,3 +37,12 @@ For new pages, reuse the existing components, colors, typography, spacing, and i
 - Do not add dependencies without approval.
 - Verify changes with relevant tests and `git diff --check`.
 - Do not commit, push, merge, or rebase unless explicitly requested.
+
+## Production milestone policy
+
+- Development proceeds by feature and milestone, with proportional risk-based testing.
+- Critical/High findings and Medium findings affecting security, data integrity, or foundations must be resolved before the next milestone.
+- Low findings may be scheduled by impact.
+- Consolidate full regression and independent review at milestone boundaries; do not repeat unchanged integration audits without a technical reason.
+- Frontend layout is adaptable when the documented data contract remains stable; domain rules must remain in backend/domain/database layers, not only in JavaScript or HTML.
+- Preserve modular boundaries, documented contracts, and explicit compatibility notes for breaking changes.

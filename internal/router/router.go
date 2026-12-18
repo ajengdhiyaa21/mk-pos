@@ -2,9 +2,11 @@
 package router
 
 import (
+	"context"
 	"io/fs"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/gin-gonic/gin"
 
@@ -17,6 +19,12 @@ import (
 // (jalankan dari root proyek) sehingga perubahan terlihat tanpa build ulang.
 // dev=false memakai file yang di-embed ke dalam binary.
 func New(dev bool) (*gin.Engine, error) {
+	return NewWithReadiness(dev, nil)
+}
+
+// NewWithReadiness adds infrastructure health endpoints without coupling the
+// HTTP layer to a concrete database implementation.
+func NewWithReadiness(dev bool, readiness func(context.Context) error) (*gin.Engine, error) {
 	var site fs.FS = web.FS
 	if dev {
 		site = os.DirFS("web")
@@ -34,6 +42,20 @@ func New(dev bool) (*gin.Engine, error) {
 	r := gin.New()
 	r.Use(gin.Logger(), gin.Recovery())
 	r.StaticFS("/static", http.FS(staticFS))
+	r.GET("/healthz", func(c *gin.Context) { c.Status(http.StatusOK) })
+	r.GET("/readyz", func(c *gin.Context) {
+		if readiness == nil {
+			c.Status(http.StatusServiceUnavailable)
+			return
+		}
+		ctx, cancel := context.WithTimeout(c.Request.Context(), 2*time.Second)
+		defer cancel()
+		if err := readiness(ctx); err != nil {
+			c.Status(http.StatusServiceUnavailable)
+			return
+		}
+		c.Status(http.StatusOK)
+	})
 
 	h := &handler.Handler{R: render.New(site, dev, os.Getenv("ASSET_VERSION"))}
 	for _, p := range pages {

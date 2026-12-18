@@ -1,0 +1,104 @@
+# Production Development Progress
+
+## MVP-0C — Transition
+
+Status: transition completed; ready for MVP-1A approval.
+
+- Preservation commit: `b476e5574978d30de7553f3aa174141c127996c8`.
+- Production branch: `production/mvp`.
+- Prototype branch remains `prototype/main-preserved`.
+- P4A-C2 is preserved but not accepted.
+- Prototype metric remains historical: 50%.
+- Node baseline at transition: 56/56 PASS.
+- Go test, vet, build, and diff checks passed before preservation commit.
+- `.superpowers/` remains a local untracked execution ledger and is excluded from project commits.
+
+## MVP-1A status
+
+Source implementation completed for database infrastructure; database provisioning and integration verification remain blocked by the local MariaDB environment.
+
+- Historical target: MariaDB 10.4.32 at `127.0.0.1:3306`; current XAMPP instance is not healthy and no listener/process was present during the latest audit.
+- Existing XAMPP data contains a `mk_pos_dev` directory, but it is not treated as a verified database and will not be used as a recovery/development target.
+- Recovery copy on port 3307 is explicitly excluded pending integrity/privilege verification.
+- No isolated clean instance is currently available on port 3308 or another local port.
+- Driver: `github.com/go-sql-driver/mysql` v1.8.1.
+- Added configuration validation, redacted connection handling, pool lifecycle, explicit transactions, migration discovery/identity guard, and `/healthz`/`/readyz`.
+- Normal startup fails closed when required database configuration or connectivity is unavailable.
+- Explicit `DB_OPTIONAL_DEVELOPMENT=true` is local-only and keeps readiness unavailable; it is not a production fallback.
+- No provisioning, migration execution, database creation, or use of another application database was performed.
+- Batch 1B and MVP-2 have not started.
+- `cmd/migrate` now provides the explicit migration entry point and uses separate `DB_MIGRATOR_USER`/`DB_MIGRATOR_PASSWORD` variables.
+- Database integration tests remain blocked pending an owner-approved clean MariaDB instance, dedicated data directory, provisioning, and non-logged application/migration credentials.
+- MVP-1B preparation is limited to design review; no identity/outlet implementation may start before MVP-1A acceptance.
+
+## Clean isolated database audit — 2026-12-17
+
+- Owner-approved target: standalone MariaDB 10.11 LTS, dedicated server/data directories on `D:\MariaDB-MKPOS`, port `3308`.
+- Repository preflight remains on `production/mvp` at `b476e5574978d30de7553f3aa174141c127996c8`; no source or database changes were made during this audit.
+- `D:` exists with approximately 399 GB free; target directories do not yet exist.
+- No listener was found on ports 3306, 3307, or 3308 and no MariaDB service was detected.
+- No standalone MariaDB distribution, Docker, or package manager command suitable for installation was verified locally.
+- Installation, service creation, data-directory initialization, provisioning, and migration execution are blocked pending owner-executed installer/admin actions.
+- MariaDB official documentation supports a Windows ZIP installation for isolated/custom data directories; the official download/documentation source must be used and checksum verified before installation.
+
+## XAMPP database recheck — 2026-12-17
+
+- Owner reports the XAMPP MariaDB repair completed.
+- Targeted local observation found `c:\xampp\mysql\bin\mysqld.exe` running with `c:\xampp\mysql\bin\my.ini`.
+- No TCP listener was observed on port 3306 and no connection was associated with the process at audit time.
+- Database authentication, `mysql.db`/`mysql.global_priv`, `mk_pos_dev`, application account, and migration account therefore remain unverified.
+- Provisioning and migration are blocked until the owner confirms the server is listening and performs root-password-prompt SQL verification.
+
+## Owner targeted preflight — 2026-12-17
+
+- Owner verified TCP connectivity to `127.0.0.1:3306`.
+- Owner verified MariaDB `10.4.32-MariaDB`, hostname `DESKTOP-MQUOG1I`, and data directory `C:\\xampp\\mysql\\data\\`.
+- Owner verified database `mk_pos_dev` exists.
+- Query found no `mk_pos_app` or `mk_pos_migrator` rows in `mysql.global_priv`.
+- `mysql.db`/`mysql.global_priv` integrity checks and account provisioning remain pending owner-local SQL execution.
+
+## Owner provisioning evidence — 2026-12-17
+
+- Owner verified MariaDB 10.4.32 on `127.0.0.1:3306`.
+- Owner verified `mk_pos_dev`, `utf8mb4`, and `utf8mb4_unicode_ci`.
+- Owner created and granted `mk_pos_app` and `mk_pos_migrator`; passwords are not recorded.
+- Owner reported `mysql.db` and `mysql.global_priv` checks as OK.
+- Actual account authentication, migration execution, rerun, privilege-boundary tests, and `/readyz` against the database remain pending because credentials are not available to the Codex process.
+
+## Local development password adjustment — 2026-12-17
+
+- Configuration now permits empty application/migrator passwords only for `APP_ENV=development` with `DB_HOST=127.0.0.1`.
+- Production and non-local development hosts remain password-required.
+- Offline fallback remains disabled; connection failure still fails closed.
+- TDD evidence: new local/production/non-local password tests failed before the change and passed after the minimal change.
+- Full Go tests, vet, build, Node suite (56/56), and diff check pass.
+- Actual database integration remains pending owner-local account password adjustment and verification.
+
+## MVP-1A actual integration evidence — 2026-12-17
+
+- TCP authentication: PASS for `mk_pos_app` and `mk_pos_migrator` against `mk_pos_dev`.
+- Database identity: PASS (`mk_pos_dev`, MariaDB 10.4.32).
+- Grants: PASS; application account has DML only, migrator has required migration DDL.
+- Migration execution: PASS twice; one tracking row, no duplicate migration record.
+- Foundation tables: PASS; InnoDB and `utf8mb4_unicode_ci`.
+- Transaction verification: PASS using controlled insert/commit, cleanup, and insert/rollback on the foundation metadata table; no residue remained.
+- Runtime: PASS from this workspace on `:18085`; `/healthz` and `/readyz` returned HTTP 200 with empty bodies.
+- Unit/regression verification: Go test/vet/build PASS; Node 56/56 PASS; diff check PASS.
+- Application account temporary-table DDL attempt was rejected as expected; this confirms the intended privilege boundary.
+
+## MVP-1A-R1 remediation status — 2026-12-17
+
+- R1.1 Explicit `APP_ENV`: PASS in unit tests; missing/unknown values fail closed.
+- R1.2 Approved database target: PASS in configuration and migration entrypoint; local development target is independently approved as `mk_pos_dev`.
+- R1.3 Migration serialization: PASS for bounded concurrent rerun verification. Two runners completed concurrently; migration history remained one record, and failure-path lock reacquisition/release passed on `mk_pos_test`.
+- R1.4 TLS: PASS for non-local configuration requirements and verified CA/server-name wiring; remote TLS integration is DEFERRED to production readiness because remote infrastructure is unavailable.
+- R1.5 Offline restriction: PASS in unit tests; only explicit development loopback is allowed.
+- R1.6 Migration checksum: PASS after owner reprovisioning. The single `000001_foundation` record retains the verified SHA-256 checksum across sequential and concurrent reruns.
+- Security scan: DEFERRED; Codex Security launcher could not start because Python was unavailable and owner declined installation. This is not a scan PASS.
+- Independent R1 reviewer: one bounded review completed with findings; findings were addressed or documented below.
+- Account incident: disappearance of both MK POS accounts has UNKNOWN ROOT CAUSE. Owner reprovisioned them and verified TCP authentication and grants. Restart persistence verification is DEFERRED by owner decision and is not an additional acceptance blocker.
+- Isolated partial-failure verification: PASS. A real fixture DDL executed on `mk_pos_test`, the completion hook failed, durable `pending` state remained, a fresh runner rejected unsafe retry, and an independent connection reacquired/released the advisory lock after failure. The fixture migration record was cleaned and the owner completed fixture-table cleanup.
+- Operator recovery continuation: PASS in isolated integration test. Schema and checksum were inspected before explicit state recovery; the runner then continued safely without duplicate tracking or repeated DDL. The latest verification created a unique fixture table and requires one final owner cleanup.
+- Independent review: NOT VERIFIED; bounded reviewer attempt timed out. This remains a review-process limitation, not an unreported approval.
+- Final closure policy: MVP-1A technical verification is complete; independent approval is intentionally deferred to the MVP-1C milestone. This is not recorded as an independent-review PASS.
+- Opt-in integration command: set `MVP1A_DB_INTEGRATION=true`, `APP_ENV=development`, loopback `DB_HOST=127.0.0.1`, `DB_APPROVED_NAME=mk_pos_test`, and `DB_USER=mk_pos_test_migrator`, then run `go test ./internal/db/migrations -run 'TestActualPartialFailureLeavesDurablePendingState|TestConcurrentRunnersSerializeOnIsolatedDatabase' -count=1 -v`. The tests fail closed if the target is not exactly `mk_pos_test`; they require provisioned empty-password test credentials and owner cleanup of the generated fixture table afterward. Run only for milestone-end integration verification, not every unit-test cycle.

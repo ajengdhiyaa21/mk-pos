@@ -1,0 +1,16 @@
+-- Review-only template. Do not execute until an authorized administrator has
+-- confirmed the target is the dedicated MK POS development server/database.
+-- Replace placeholders outside Git. Never commit passwords.
+
+CREATE DATABASE IF NOT EXISTS `mk_pos_dev`
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE USER IF NOT EXISTS 'mk_pos_app'@'127.0.0.1' IDENTIFIED BY '<APP_PASSWORD_SET_OUTSIDE_GIT>';
+CREATE USER IF NOT EXISTS 'mk_pos_migrator'@'127.0.0.1' IDENTIFIED BY '<MIGRATOR_PASSWORD_SET_OUTSIDE_GIT>';
+
+GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE
+  ON `mk_pos_dev`.* TO 'mk_pos_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, DROP
+  ON `mk_pos_dev`.* TO 'mk_pos_migrator'@'127.0.0.1';
+
+FLUSH PRIVILEGES;
