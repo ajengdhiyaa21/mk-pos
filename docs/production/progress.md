@@ -269,3 +269,9 @@ Source implementation completed for database infrastructure; database provisioni
 - R02D.4 permission guard changes preserve outlet isolation, read/history-only visibility, and the explicit receipt-based unavailable states. No POS transaction or fake Pricing data was enabled.
 - Frontend foundation is accepted with limitations. Browser automation, production Go build, database integration, and backend authentication/session/audit recovery remain deferred or not verified.
 - R03 readiness: ready for focused read-only planning of receipt integration; receipt eligibility, discrepancy handling, and available-quantity rules remain owner decisions.
+
+## R03A Receipt Foundation - 2026-12-24
+
+- Added versioned browser-local receipt domain/storage with stable source identities, quantity buckets, immutable events, permission checks, duplicate protection, and approved-source read contract.
+- Existing mutation records and POS/Pricing unavailable states remain unchanged. Receipt UI, Pricing queue/allocation, POS catalog, and database integration remain deferred.
+- Focused receipt tests: 8/8 PASS. Full regression and final verification remain pending owner review.

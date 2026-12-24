@@ -48,6 +48,10 @@ Backend persistence, server-side authorization, production audit, and database-d
 
 R02D restores only the safe frontend shell needed after the confirmed `git clean -fd` incident: Master Barang as an optional reference, Pricing outlet navigation with explicit unavailable states, and POS transaction blocking until receipt-based catalog, available quantity, and FIFO foundations exist. Backend authentication/session/audit, migrations 008-010, MariaDB recovery, and production integration remain deferred. Current status: PARTIAL - PENDING OWNER REVIEW for the frontend scope, with Go compilation blocked by the deferred `internal/session` package and browser verification not verified.
 
+### R03A — Receipt Foundation
+
+R03A establishes receipt domain state, quantity invariants, browser-local persistence, receiving authorization, immutable event history, and a read-only approved-receipt contract. It excludes receipt UI, Pricing allocation, POS catalog integration, stock deduction, FIFO, database persistence, and production authorization.
+
 ### R02D.5 closure
 
 Frontend foundation acceptance is complete with limitations based on owner manual evidence (33/33 across R02D.3-R02D.4) and fresh automated verification. The proposed next scope is R03 receipt integration planning and implementation; it must not create fake receipts or Pricing queue data, and must first resolve receipt eligibility, discrepancy handling, and available-quantity decisions.
