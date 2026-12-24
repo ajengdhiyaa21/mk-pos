@@ -29,3 +29,21 @@ MVP-1B adds additive outlet, user, role, permission, user-role, and role-permiss
 - MVP-2A: Authentication & Session foundation.
 - MVP-2B: Authorization & frontend integration.
 - MVP-2C: Combined verification and acceptance; independent review must complete before MVP-3.
+
+## Frontend-first Master Barang & Atur Harga transition - 2026-12-24
+
+Owner-approved frontend workflow sequence:
+
+1. Phase 01 - Audit and requirement documentation.
+2. Phase 02 - Master Barang.
+3. Phase 03 - Atur Harga.
+4. Phase 04 - POS Kasir integration.
+5. Phase 05 - Riwayat Penjualan and Log Aktivitas alignment.
+6. Phase 06 - Role and permission testing.
+7. Phase 07 - Frontend acceptance.
+
+Backend persistence, server-side authorization, production audit, and database-dependent verification remain deferred until the frontend-first transition is accepted.
+-
+## R02D - Frontend Foundation Recovery
+
+R02D restores only the safe frontend shell needed after the confirmed `git clean -fd` incident: Master Barang as an optional reference, Pricing outlet navigation with explicit unavailable states, and POS transaction blocking until receipt-based catalog, available quantity, and FIFO foundations exist. Backend authentication/session/audit, migrations 008-010, MariaDB recovery, and production integration remain deferred. Current status: PARTIAL - PENDING OWNER REVIEW for the frontend scope, with Go compilation blocked by the deferred `internal/session` package and browser verification not verified.

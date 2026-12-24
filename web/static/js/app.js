@@ -4,15 +4,25 @@ import { initActions } from './core/actions.js';
 import { initTableSearch } from './core/table-search.js';
 import { ROUTE_PERMISSIONS, canAccessPath, getIdentity, getLandingPath, hasPermission, isSessionValid, login, logout, readSession, saveSession } from './core/mock-auth.mjs';
 
-const PAGE_MODULES = { pos: './pages/pos.js', 'mutation-new': './pages/mutation-form.js', 'mutation-in': './pages/receiving.js', discrepancy: './pages/discrepancy.js', 'sales-report': './pages/reports.js' };
+const PAGE_MODULES = { pos: './pages/pos-protected.js', 'mutation-new': './pages/mutation-form.js', 'mutation-in': './pages/receiving.js', discrepancy: './pages/discrepancy.js', 'sales-report': './pages/reports.js', 'master-items': './pages/master-items.js', pricing: './pages/pricing-landing.js', 'pricing-mk2': './pages/pricing-landing.js', 'pricing-mk5': './pages/pricing-landing.js', 'pricing-set': './pages/pricing.js', 'pricing-correct': './pages/pricing.js', 'pricing-mk2-set': './pages/pricing.js', 'pricing-mk2-correct': './pages/pricing.js', 'pricing-mk5-set': './pages/pricing.js', 'pricing-mk5-correct': './pages/pricing.js' };
 initSidebar(); initActions(); initTableSearch();
 const page = document.body.dataset.page;
+function normalizeCompanyBranding() {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) { const parent = walker.currentNode.parentElement; if (parent && !['SCRIPT', 'STYLE'].includes(parent.tagName)) nodes.push(walker.currentNode); }
+  nodes.forEach((node) => { node.nodeValue = node.nodeValue.replace(/PT\.\s*MK\s*NAYAN/gi, 'MANNA KAMPUS').replace(/PT\.\s*MK\s*Nayan/gi, 'MANNA KAMPUS'); });
+}
+normalizeCompanyBranding();
 function sessionOrNull() { const session = readSession(); return session && isSessionValid(session) ? session : null; }
 function setupLogin() {
+  document.title = document.title.replace('Barkas Aset Property', 'MK POS Barkas Aset Property');
   const form = document.getElementById('login-form'); if (!form) return;
+  document.querySelector('.login-brand-name')?.replaceChildren(document.createTextNode('MK POS'));
+  document.querySelector('[data-login-subtitle]')?.replaceChildren(document.createTextNode('Gunakan akun perusahaan untuk mengakses MK POS Barkas Aset Property.'));
   const existing = sessionOrNull(); if (existing) { window.location.replace(getLandingPath(existing)); return; }
   const password = document.getElementById('password'); const toggle = document.getElementById('password-toggle'); const error = document.getElementById('login-error'); const submit = document.getElementById('login-submit');
-  toggle?.addEventListener('click', () => { const visible = password.type === 'text'; password.type = visible ? 'password' : 'text'; toggle.textContent = visible ? 'Tampilkan' : 'Sembunyikan'; toggle.setAttribute('aria-label', visible ? 'Tampilkan password' : 'Sembunyikan password'); });
+  toggle?.addEventListener('click', () => { const visible = password.type === 'text'; password.type = visible ? 'password' : 'text'; toggle.textContent = visible ? 'Tampilkan' : 'Sembunyikan'; toggle.setAttribute('aria-label', visible ? 'Tampilkan kata sandi' : 'Sembunyikan kata sandi'); toggle.setAttribute('aria-pressed', String(!visible)); });
   form.addEventListener('submit', (event) => { event.preventDefault(); error.classList.add('hidden'); const result = login(form.elements.username.value, form.elements.password.value); if (!result.ok) { error.textContent = result.message; error.classList.remove('hidden'); return; } submit.disabled = true; submit.textContent = 'Memeriksa…'; if (!saveSession(result.session)) { error.textContent = 'Sesi tidak dapat disimpan di browser ini.'; error.classList.remove('hidden'); submit.disabled = false; submit.textContent = 'Masuk'; return; } window.location.replace(getLandingPath(result.session)); });
 }
 function setupProtectedShell() {

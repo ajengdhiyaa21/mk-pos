@@ -1,0 +1,2 @@
+import { getPricingLandingPath, hasPermission, readSession } from '../core/mock-auth.mjs';
+export function init() { const session = readSession(); const path = getPricingLandingPath(session); if (document.body.dataset.page === 'pricing' && path && path !== '/pricing') window.location.replace(path); if (!session || (!hasPermission(session, 'pricing.mk2.read') && !hasPermission(session, 'pricing.mk5.read'))) return; }

@@ -131,9 +131,133 @@ Source implementation completed for database infrastructure; database provisioni
 - MVP-2A: Authentication & Session.
 - MVP-2B: Authorization & Frontend Integration.
 - MVP-2C: Combined Verification & Acceptance; independent review is mandatory before MVP-3.
+- MVP-2A implementation started: password/session/CSRF primitives and additive credential/session schema are being prepared. Password policy remains pending; account provisioning and password-setting flow are intentionally not activated.
+- MVP-2A owner password policy is now approved: minimum 8 Unicode characters, bcrypt, explicit 72-byte input limit, local common-password blocklist, no composition rule, and bounded login attempts. Temporary passwords have no time expiry but require mandatory backend password change.
+- Isolated migration verification found and fixed a MariaDB 10.4 compatibility issue in un-applied `000009_sessions`: `TIMESTAMP NOT NULL` fields without defaults were rejected. The failed pending record was explicitly recovered after confirming no session table existed; migrations 000008–000009 then applied and safely reran on `mk_pos_test`.
+- MVP-2A provisioning command, password reset transaction flow, and server HTTP authentication/session integration remain incomplete and are not claimed PASS.
+
+## MVP-2A administrative reset verification — 2026-12-19
+
+- Owner manual Windows provisioning verification is PASS, including echo suppression, console restoration after completion, confirmation mismatch, persisted account, and fixture cleanup.
+- Administrative reset authorization option B is implemented: explicit `password.reset`, Admin may reset operational users across outlets, Superadmin may reset operational users and Admins, and protected roles/unknown roles are denied.
+- Actual `mk_pos_test` integration PASS: cross-outlet reset, old-password rejection, temporary-password login, target-session revocation, unrelated-session preservation, unauthorized Admin-target rejection, and mandatory-change actor rejection.
+- Outlet code decision remains deferred: existing `VARCHAR(16)` schema and owner-observed truncation require master-outlet policy before change.
+
+## MVP-2A authentication audit persistence — 2026-12-19
+
+- Additive migration `000010_audit_events` applied and safely rerun on `mk_pos_test`; migrations 1–9 remain unchanged.
+- Audit repository validates allowlisted event types, outcomes, and reason codes; timestamps are server-generated UTC and identity references use `ON DELETE SET NULL` for historical retention.
+- Provisioning, login success, password change, password reset, and logout success events are persisted. No password, hash, session token, CSRF token, or request body columns exist.
+- Actual isolated integration PASS: four security events persisted with zero sensitive schema columns; fixtures were cleaned.
+- Pending: denied/failure event coverage and audit-failure fault injection for every authentication path.
+
+## MVP-2A cookie configuration follow-up — 2026-12-19
+
+- Central configuration now validates `SESSION_ABSOLUTE` (default 8h) and `SESSION_INACTIVITY` (default 30m, never greater than absolute lifetime).
+- Session policy can be constructed explicitly for development or production; production requires Secure cookies, with HttpOnly/SameSite=Lax/host-only Path `/` attributes.
+- Production HTTPS/reverse-proxy runtime remains NOT VERIFIED; forwarded headers are not trusted implicitly.
+
+- `cmd/server` now constructs and validates the session policy from centralized configuration before startup; configured absolute/inactivity lifetimes are applied by `NewPolicyFromConfig`.
+- Remaining audit failure-path integration and fault-injection verification are still pending; no PASS is claimed for those scenarios.
+
+- Failure-path source handling added: provisioning, password-change, and password-reset errors append safe allowlisted events after the primary transaction path; login failures distinguish invalid credentials from throttling.
+- Denied reset events are persisted with nullable identities and no sensitive payload. Focused unit/regression tests and Go verification pass; database fault injection remains part of final integration verification.
+
+## MVP-2A Final Verification B closure — 2026-12-19
+
+- Credential revalidation uses the current credential row under `FOR UPDATE` before session issuance; stale login is rejected after a committed password change or reset.
+- Targeted `mk_pos_test` regression passed: provisioning/password-change HTTP flow, administrative reset, login-audit failure, password-change audit rollback, administrative-reset audit rollback, and logout-audit revocation.
+- Audit failure hook is test-only, mutex-protected, scoped by each test, and not reachable through HTTP or runtime configuration. Hooks are restored with test cleanup.
+- Existing concurrency evidence remains PASS for login/reset ordering and login/password-change ordering. No new concurrency scenario was added in this closure.
+
+## MVP-2A Final Verification C3 closure — 2026-12-21
+
+- Original RED defect: reactivation made sessions issued before user/outlet deactivation usable again.
+- Owner-approved Option A was implemented with backend-only transactional activation/deactivation services.
+- User and outlet deactivation update status and revoke affected sessions in one transaction; reactivation never restores revoked sessions.
+- C3.1 core inactive identity integration: PASS. C3.2 rollback: 2/2 PASS. C3.3 concurrent user deactivation: 2/2 PASS. C3.4 concurrent outlet deactivation: 2/2 PASS.
+- Targeted regression passed: provisioning/password change, reset, concurrency, audit rollback, CSRF, and session expiration tests.
+- Direct SQL status mutation is an unsupported operational bypass; callers must use the activation/deactivation services. Administrative authorization and activation/deactivation audit events remain future MVP-2B decisions.
+
+## MVP-2A Final Verification C5.3 — 2026-12-21
+
+- Database failure handling passed with an isolated closed connection pool: authentication failed closed, protected access was denied, password change did not report success, readiness returned HTTP 503, liveness remained HTTP 200, and recovery through a healthy connection succeeded.
+- Isolated runtime wiring passed on `mk_pos_test`: `LoadConfig` → `NewPolicyFromConfig` → `session.Store` → `HTTPHandler` → isolated auth routes. Custom 17-minute absolute and 6-minute inactivity values were applied; persisted session expiry and cookie attributes were verified.
+- Production policy produced Secure, HttpOnly, SameSite=Lax, host-only `/` cookies; untrusted `X-Forwarded-Proto` did not weaken the policy.
+- Main production server authentication wiring remains NOT VERIFIED and explicitly deferred to MVP-2B, where router registration, protected business routes, and removal of mock-auth bypass must be verified.
+
+## Frontend-first development transition — 2026-12-24
+
+- Owner directed development to prioritize frontend, UI/UX, and complete business workflows while MariaDB recovery and database-dependent integration remain suspended.
+- Existing frontend preview remains available through `APP_ENV=development` with explicit `DB_OPTIONAL_DEVELOPMENT=true`; this is development-only and does not grant production authorization or replace authentication.
+- Frontend status: dashboard, login presentation, navigation shell, access-denied page, Mutasi Keluar, Mutasi Masuk, POS Kasir, reports, activity log, and reusable JavaScript components are present. Mutation form state/domain tests and existing browser-oriented frontend work remain reusable evidence.
+- Current frontend limitations: login is presentation/prototype-only on the main router; business data is mock/static or browser-local where applicable; full backend authentication, server authorization, database persistence, and production route protection are not active in this frontend preview.
+- Recommended next batch: complete the Mutasi Keluar workflow using the existing mutation form state, domain, numbering, routing, storage, toast, overlay, and table components, including validation, draft persistence, review, submit, and visible success/error states.
+- Deferred mandatory verification: MariaDB recovery, disposable authorization database provisioning, C6.3 remaining authorization verification, C6.4 closure, Batch D final consolidation, and all database-dependent integration verification. These remain required before production acceptance and are not PASS.
+
+## Master Barang & Atur Harga Phase 01 - 2026-12-24
+
+- Phase 01 audit completed on `production/mvp`; existing uncommitted work was preserved.
+- Existing reusable foundation: SSR shell/sidebar/header, Tailwind visual system, mock identity/permission evaluator, toast/overlay/table search, mutation domain/form/storage, POS page/script, sales reports, and activity-log presentation.
+- Master Barang and Atur Harga are NOT IMPLEMENTED: no page, route, mock domain model, or permission mapping exists yet.
+- POS is INCOMPLETE for approved MB-07 integration: existing catalog/cart/payment UI is mock/static and does not resolve Master Barang or active outlet/unit pricing.
+- Riwayat Penjualan, Laporan Penjualan, and Log Aktivitas are NEEDS IMPROVEMENT because they are static/mock and not backend-persisted.
+- Approved requirements and proposed frontend contract are recorded in `docs/production/master-items-pricing.md`.
+- Phase 02 implementation plan is recorded in `docs/superpowers/plans/2026-12-24-master-items-pricing.md`.
+- Phase 02 is READY for owner approval, not started. No application source, database, migration, dependency, or production authorization change was made in Phase 01.
+
+## Master Barang Phase 02 implementation - 2026-12-24
+
+- Frontend preview implementation added at `/master-barang` using browser-local namespaced storage `mk-pos.main-preserved.master-items`.
+- Four built-in categories are seeded and protected; custom categories support create/edit/active-state changes with required deactivation reasons.
+- Items support create/edit/active-state changes with required name, active category, and approved unit validation. Price and stock fields are intentionally absent.
+- Page-level `master-items.read` and action-level `master-items.manage` permissions use the existing mock permission evaluator. Superadmin, Admin, and Management receive both permissions in preview; other roles remain unchanged.
+- Mock activity records are prepared in the Master Barang storage envelope for later Log Aktivitas presentation; they are not production audit evidence.
+- Automated frontend regression: 65/65 Node tests PASS. Browser visual automation was not available; manual preview remains required.
+- Phase 02 remains unaccepted pending owner review. Phase 03 Atur Harga has not started.
+
+## Atur Harga Phase 03 implementation - 2026-12-24
+
+- Phase 03 frontend preview is implemented at `/atur-harga` with browser-local pricing storage `mk-pos.main-preserved.pricing`.
+- Category, item, and special-item pricing support MK2/MK5, integer rupiah validation, active-state changes, required reasons for changes/deactivation, and immutable mock history.
+- Price resolution is reusable but is intentionally not connected to POS until Phase 04. Item pricing takes priority over category pricing only for matching active item/category, outlet, and unit.
+- Permissions `pricing.read`, `pricing.manage`, `special-pricing.manage`, and `pricing-history.read` are assigned to Superadmin, Admin, and Management in the mock preview. Transaction permissions and outlet assignment rules are unchanged.
+- Pricing history and activity records are frontend-preview data only, not production audit evidence. No database, migration, or production authentication changes were made.
+- Automated frontend regression: 71/71 Node tests PASS; focused pricing tests: 6/6 PASS. CSS build and `git diff --check` PASS. Browser visual automation remains unavailable; owner manual responsive review is pending.
+- Phase 03 remains IMPLEMENTED — OWNER REVIEW DEFERRED. Phase 02 remains IMPLEMENTED — OWNER REVIEW DEFERRED and is not marked accepted. Phase 04 POS integration has not started.
+
+## POS Kasir Phase 04 implementation - 2026-12-24
+
+- POS Kasir now reads regular items from Master Barang and special items/prices from the pricing domain. Static product catalog data is no longer used as a runtime fallback.
+- Added `pos-sales.mjs` for catalog construction, safe quantity validation, rounded subtotal calculation, price revalidation, and browser-local sale snapshots under `mk-pos.main-preserved.sales`.
+- POS enforces active item/category/price resolution, MK2/MK5 outlet scope, regular/special filters, cart quantity rules, mandatory customer name, payment validation, and price-change confirmation before payment.
+- Completed sales store immutable item/category/unit/price snapshots. Mock activity/audit integration remains preview-only; no database or production payment integration was added.
+- Focused Phase 04 tests: 6/6 PASS. Full frontend Node regression: 77/77 PASS. Phase 04 remains IMPLEMENTED — OWNER REVIEW DEFERRED; browser visual/manual testing and owner acceptance are pending. Phase 05 has not started.
+
+## MK POS Barkas Aset Property Phase 03A - 2026-12-24
+
+- User-facing application branding is now MK POS Barkas Aset Property; MANNA KAMPUS is the displayed company name. Internal repository, branch, storage keys, permissions, and module naming remain unchanged.
+- Pricing landing page is available at `/pricing`; `/atur-harga` remains a compatible alias. The landing page offers Atur Harga Jual and Koreksi Harga Jual, with dedicated routes `/pricing/atur-harga-jual` and `/pricing/koreksi-harga-jual`.
+- Existing pricing domain and storage are reused. Initial category pricing refuses an already-established combination; correction requires a reason and retains price history. Phase 04 POS data remains preserved.
+- Phase 03A remains IMPLEMENTED — OWNER REVIEW DEFERRED. Browser visual testing is not verified; production authorization and audit remain deferred.
 
 ## MVP-1B owner acceptance and MVP-1C verification — 2026-12-18
 
 - Owner accepted MVP-1B with limitations and authorized local checkpoint commit.
 - Evidence accepted: migrations 1–7 on `mk_pos_test`, safe rerun, repository create/read, multi-role loading, outlet isolation, inactive outlet rejection, cleanup, Go and Node regression.
 - Verification gaps carried into MVP-1C: repository update operations, actual FK/unique rejection, concurrent identity consistency, and independent approvals for MVP-1A/MVP-1B.
+-
+## R02D Frontend Foundation Recovery - 2026-12-24
+
+- The prior untracked implementation loss caused by `git clean -fd` is recorded as confirmed. R02B backup remains the baseline; restore readiness is not verified.
+- Recovered frontend foundation work is limited to Master Barang, Pricing navigation shells, explicit unavailable Pricing actions, and POS transaction protection. No backend authentication, session, audit, migration, database, or production authorization recovery was performed.
+- Master Barang uses a separate browser-local namespace, stable item IDs, built-in category protection, validation, and fail-closed storage behavior. It does not provide price, stock, FIFO, or sales data.
+- Receipt-based Pricing and POS catalog integration remain deferred. Pricing action pages show an explicit unavailable state; POS blocks new transactions rather than using a static catalog.
+- Fresh frontend verification: 64/64 Node tests PASS and CSS build PASS. Go verification is BLOCKED by the intentionally deferred missing `internal/session` package. Browser verification is NOT VERIFIED.
+-
+## R02D.2 Isolated Frontend Preview - 2026-12-24
+
+- Added the development-only `cmd/frontend-preview` entrypoint. It requires explicit `APP_ENV=development`, validates the port, and binds only to `127.0.0.1`.
+- Preview reuses the existing router, templates, static assets, and browser mock authentication without importing `internal/session` or opening a database connection.
+- Fresh verification: preview tests, router tests, full frontend suite (64/64), JavaScript syntax checks, CSS build, and `git diff --check` passed. Browser automation remains not verified.
+- Preview URL: `http://127.0.0.1:18080`. Production `cmd/server/main.go` remains unchanged by R02D.2 and backend recovery remains deferred.

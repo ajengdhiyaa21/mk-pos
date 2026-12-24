@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { IDENTITIES, canAccessPath, getLandingPath, hasPermission, isSessionValid, login, readSession, logout, saveSession, AUTH_SESSION_KEY } from '../core/mock-auth.mjs';
+import { IDENTITIES, ROUTE_PERMISSIONS, canAccessPath, getLandingPath, getPricingLandingPath, hasPermission, isSessionValid, login, readSession, logout, saveSession, AUTH_SESSION_KEY } from '../core/mock-auth.mjs';
 
 const storage = () => ({ data: new Map(), getItem(k) { return this.data.get(k) ?? null; }, setItem(k, v) { this.data.set(k, v); }, removeItem(k) { this.data.delete(k); } });
 
@@ -51,6 +51,47 @@ test('landing and direct route access are fixed by policy', () => {
   assert.equal(canAccessPath({ identityId: 'management' }, '/laporan-mutasi'), true);
   assert.equal(canAccessPath({ identityId: 'management' }, '/does-not-exist'), true);
   assert.equal(isSessionValid({ identityId: 'unknown' }), false);
+});
+
+test('admin and superadmin can access every existing application route', () => {
+  const paths = Object.keys(ROUTE_PERMISSIONS);
+  for (const identityId of ['admin', 'superadmin']) {
+    for (const path of paths) assert.equal(canAccessPath({ identityId }, path), true, `${identityId} should access ${path}`);
+    assert.equal(hasPermission({ identityId }, 'mutation-out'), true);
+    assert.equal(hasPermission({ identityId }, 'mutation-new'), true);
+    assert.equal(hasPermission({ identityId }, 'pos'), true);
+    assert.equal(hasPermission({ identityId }, 'activity-log'), true);
+    assert.equal(hasPermission({ identityId }, 'master-items.read'), true);
+    assert.equal(hasPermission({ identityId }, 'master-items.manage'), true);
+  }
+  assert.equal(canAccessPath({ identityId: 'management' }, '/master-barang'), true);
+  assert.equal(hasPermission({ identityId: 'management' }, 'master-items.manage'), true);
+  assert.equal(canAccessPath({ identityId: 'kasir-mk2' }, '/master-barang'), false);
+});
+
+test('operational role permissions remain unchanged', () => {
+  assert.equal(canAccessPath({ identityId: 'pengirim' }, '/mutasi-keluar'), true);
+  assert.equal(canAccessPath({ identityId: 'pengirim' }, '/mutasi-masuk'), false);
+  assert.equal(canAccessPath({ identityId: 'penerima' }, '/mutasi-masuk'), true);
+  assert.equal(canAccessPath({ identityId: 'penerima' }, '/mutasi-keluar'), false);
+  assert.equal(canAccessPath({ identityId: 'kasir-mk2' }, '/pos'), true);
+  assert.equal(canAccessPath({ identityId: 'kasir-mk2' }, '/mutasi-keluar'), false);
+});
+
+test('pricing permissions are isolated by outlet and action', () => {
+  assert.equal(canAccessPath({ identityId: 'admin' }, '/pricing/mk2'), true);
+  assert.equal(canAccessPath({ identityId: 'admin' }, '/pricing/mk5'), true);
+  assert.equal(hasPermission({ identityId: 'admin' }, 'pricing.mk2.set'), true);
+  assert.equal(hasPermission({ identityId: 'admin' }, 'pricing.mk5.history'), true);
+  assert.equal(hasPermission({ identityId: 'kasir-mk2' }, 'pricing.mk2.read'), false);
+  assert.equal(canAccessPath({ identityId: 'kasir-mk2' }, '/pricing/mk2'), false);
+  assert.equal(canAccessPath({ identityId: 'management' }, '/pricing/mk5'), true);
+});
+
+test('pricing landing selects one outlet and preserves both-outlet selection', () => {
+  assert.equal(getPricingLandingPath({ identityId: 'admin' }), null);
+  assert.equal(getPricingLandingPath({ identityId: 'management' }), null);
+  assert.equal(getPricingLandingPath({ identityId: 'pengirim' }), '/access-denied');
 });
 
 test('saveSession rejects unknown or inactive identity references', () => {

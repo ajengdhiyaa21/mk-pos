@@ -3,14 +3,17 @@ export const ROUTE_PERMISSIONS = Object.freeze({
   '/': 'dashboard', '/mutasi-keluar': 'mutation-out', '/mutasi/baru': 'mutation-new',
   '/mutasi-masuk': 'mutation-in', '/laporan-selisih': 'discrepancy', '/pos': 'pos',
   '/riwayat-penjualan': 'sales-history', '/laporan-penjualan': 'sales-report',
-  '/laporan-mutasi': 'mutation-report', '/log-aktivitas': 'activity-log',
+  '/laporan-mutasi': 'mutation-report', '/log-aktivitas': 'activity-log', '/master-barang': 'master-items.read', '/pricing': 'pricing.read', '/pricing/mk2': 'pricing.mk2.read', '/pricing/mk2/atur-harga-jual': 'pricing.mk2.read', '/pricing/mk2/koreksi-harga-jual': 'pricing.mk2.read', '/pricing/mk5': 'pricing.mk5.read', '/pricing/mk5/atur-harga-jual': 'pricing.mk5.read', '/pricing/mk5/koreksi-harga-jual': 'pricing.mk5.read', '/atur-harga': 'pricing.read', '/pricing/atur-harga-jual': 'pricing.read', '/pricing/koreksi-harga-jual': 'pricing.read',
 });
 const MANAGEMENT = ['dashboard', 'discrepancy', 'sales-history', 'sales-report', 'mutation-report'];
 const CASHIER = ['dashboard', 'pos', 'sales-history'];
+const MASTER_ITEMS = ['master-items.read', 'master-items.manage'];
+const PRICING = ['pricing.read', 'pricing.manage', 'special-pricing.manage', 'pricing-history.read', ...['mk2', 'mk5'].flatMap((outlet) => ['read', 'set', 'correct', 'deactivate', 'history'].map((action) => `pricing.${outlet}.${action}`))];
+const ALL_APPLICATION = Object.freeze([...new Set(Object.values(ROUTE_PERMISSIONS))]);
 export const IDENTITIES = Object.freeze({
-  superadmin: { id: 'superadmin', username: 'superadmin', displayName: 'Superadmin Simulasi', roles: ['Superadmin'], outlet: 'MK2', active: true, permissions: ['dashboard', 'activity-log'] },
-  admin: { id: 'admin', username: 'admin', displayName: 'Admin Simulasi', roles: ['Admin'], outlet: 'MK2', active: true, permissions: ['dashboard', 'activity-log'] },
-  management: { id: 'management', username: 'management', displayName: 'Management Simulasi', roles: ['Management'], outlet: 'MK2', active: true, permissions: MANAGEMENT },
+  superadmin: { id: 'superadmin', username: 'superadmin', displayName: 'Superadmin Simulasi', roles: ['Superadmin'], outlet: 'MK2', active: true, permissions: [...ALL_APPLICATION, ...MASTER_ITEMS, ...PRICING] },
+  admin: { id: 'admin', username: 'admin', displayName: 'Admin Simulasi', roles: ['Admin'], outlet: 'MK2', active: true, permissions: [...ALL_APPLICATION, ...MASTER_ITEMS, ...PRICING] },
+  management: { id: 'management', username: 'management', displayName: 'Management Simulasi', roles: ['Management'], outlet: 'MK2', active: true, permissions: [...MANAGEMENT, ...MASTER_ITEMS, ...PRICING] },
   pengirim: { id: 'pengirim', username: 'pengirim', displayName: 'Pengirim Simulasi', roles: ['Pengirim'], outlet: 'MK3', active: true, permissions: ['dashboard', 'mutation-out', 'mutation-new', 'discrepancy'] },
   penerima: { id: 'penerima', username: 'penerima', displayName: 'Penerima Simulasi', roles: ['Penerima'], outlet: 'MK2', active: true, permissions: ['dashboard', 'mutation-in', 'discrepancy'] },
   'kasir-mk2': { id: 'kasir-mk2', username: 'kasir-mk2', displayName: 'Kasir MK2 Simulasi', roles: ['Kasir'], outlet: 'MK2', active: true, permissions: CASHIER },
@@ -42,6 +45,14 @@ export function getLandingPath(session) {
   if (hasPermission(session, 'mutation-out')) return '/mutasi-keluar';
   if (hasPermission(session, 'mutation-in')) return '/mutasi-masuk';
   return '/';
+}
+export function getPricingLandingPath(session) {
+  const mk2 = hasPermission(session, 'pricing.mk2.read');
+  const mk5 = hasPermission(session, 'pricing.mk5.read');
+  if (mk2 && mk5) return null;
+  if (mk2) return '/pricing/mk2';
+  if (mk5) return '/pricing/mk5';
+  return '/access-denied';
 }
 export function login(username, password) {
   const identity = Object.values(IDENTITIES).find((item) => item.username === String(username || '').trim());
