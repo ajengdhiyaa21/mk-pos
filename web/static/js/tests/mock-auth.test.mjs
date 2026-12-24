@@ -86,12 +86,16 @@ test('pricing permissions are isolated by outlet and action', () => {
   assert.equal(hasPermission({ identityId: 'kasir-mk2' }, 'pricing.mk2.read'), false);
   assert.equal(canAccessPath({ identityId: 'kasir-mk2' }, '/pricing/mk2'), false);
   assert.equal(canAccessPath({ identityId: 'management' }, '/pricing/mk5'), true);
+  assert.equal(ROUTE_PERMISSIONS['/pricing/mk2/atur-harga-jual'], 'pricing.mk2.set');
+  assert.equal(ROUTE_PERMISSIONS['/pricing/mk2/koreksi-harga-jual'], 'pricing.mk2.correct');
+  assert.equal(ROUTE_PERMISSIONS['/pricing/mk5/atur-harga-jual'], 'pricing.mk5.set');
+  assert.equal(ROUTE_PERMISSIONS['/pricing/mk5/koreksi-harga-jual'], 'pricing.mk5.correct');
 });
 
 test('pricing landing selects one outlet and preserves both-outlet selection', () => {
   assert.equal(getPricingLandingPath({ identityId: 'admin' }), null);
   assert.equal(getPricingLandingPath({ identityId: 'management' }), null);
-  assert.equal(getPricingLandingPath({ identityId: 'pengirim' }), '/access-denied');
+  assert.equal(getPricingLandingPath({ identityId: 'pengirim' }), '/akses-ditolak');
 });
 
 test('saveSession rejects unknown or inactive identity references', () => {

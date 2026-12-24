@@ -261,3 +261,11 @@ Source implementation completed for database infrastructure; database provisioni
 - Preview reuses the existing router, templates, static assets, and browser mock authentication without importing `internal/session` or opening a database connection.
 - Fresh verification: preview tests, router tests, full frontend suite (64/64), JavaScript syntax checks, CSS build, and `git diff --check` passed. Browser automation remains not verified.
 - Preview URL: `http://127.0.0.1:18080`. Production `cmd/server/main.go` remains unchanged by R02D.2 and backend recovery remains deferred.
+
+## R02D.5 Frontend Foundation Acceptance - 2026-12-24
+
+- Owner evidence: R02D.3 Master Barang 17/17 PASS and R02D.4 Pricing navigation 16/16 PASS; total manual evidence 33/33 PASS.
+- Fresh automated verification: frontend Node suite 71/71 PASS, JavaScript syntax PASS, CSS build PASS, isolated preview/router Go tests PASS, route smoke PASS, and `git diff --check` PASS.
+- R02D.4 permission guard changes preserve outlet isolation, read/history-only visibility, and the explicit receipt-based unavailable states. No POS transaction or fake Pricing data was enabled.
+- Frontend foundation is accepted with limitations. Browser automation, production Go build, database integration, and backend authentication/session/audit recovery remain deferred or not verified.
+- R03 readiness: ready for focused read-only planning of receipt integration; receipt eligibility, discrepancy handling, and available-quantity rules remain owner decisions.

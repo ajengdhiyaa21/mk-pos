@@ -3,7 +3,7 @@ export const ROUTE_PERMISSIONS = Object.freeze({
   '/': 'dashboard', '/mutasi-keluar': 'mutation-out', '/mutasi/baru': 'mutation-new',
   '/mutasi-masuk': 'mutation-in', '/laporan-selisih': 'discrepancy', '/pos': 'pos',
   '/riwayat-penjualan': 'sales-history', '/laporan-penjualan': 'sales-report',
-  '/laporan-mutasi': 'mutation-report', '/log-aktivitas': 'activity-log', '/master-barang': 'master-items.read', '/pricing': 'pricing.read', '/pricing/mk2': 'pricing.mk2.read', '/pricing/mk2/atur-harga-jual': 'pricing.mk2.read', '/pricing/mk2/koreksi-harga-jual': 'pricing.mk2.read', '/pricing/mk5': 'pricing.mk5.read', '/pricing/mk5/atur-harga-jual': 'pricing.mk5.read', '/pricing/mk5/koreksi-harga-jual': 'pricing.mk5.read', '/atur-harga': 'pricing.read', '/pricing/atur-harga-jual': 'pricing.read', '/pricing/koreksi-harga-jual': 'pricing.read',
+  '/laporan-mutasi': 'mutation-report', '/log-aktivitas': 'activity-log', '/master-barang': 'master-items.read', '/pricing': 'pricing.read', '/pricing/mk2': 'pricing.mk2.read', '/pricing/mk2/atur-harga-jual': 'pricing.mk2.set', '/pricing/mk2/koreksi-harga-jual': 'pricing.mk2.correct', '/pricing/mk5': 'pricing.mk5.read', '/pricing/mk5/atur-harga-jual': 'pricing.mk5.set', '/pricing/mk5/koreksi-harga-jual': 'pricing.mk5.correct', '/atur-harga': 'pricing.read', '/pricing/atur-harga-jual': 'pricing.read', '/pricing/koreksi-harga-jual': 'pricing.read',
 });
 const MANAGEMENT = ['dashboard', 'discrepancy', 'sales-history', 'sales-report', 'mutation-report'];
 const CASHIER = ['dashboard', 'pos', 'sales-history'];
@@ -52,7 +52,7 @@ export function getPricingLandingPath(session) {
   if (mk2 && mk5) return null;
   if (mk2) return '/pricing/mk2';
   if (mk5) return '/pricing/mk5';
-  return '/access-denied';
+  return '/akses-ditolak';
 }
 export function login(username, password) {
   const identity = Object.values(IDENTITIES).find((item) => item.username === String(username || '').trim());
