@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { createFormState, addItem, removeItem, updateItem, updateDocument, toDraftInput, validateFormState, validateSubmissionFormState, formatQuantitySummary, countSummaryRows, conditionalField, validationMessages } from '../core/mutation-form-state.mjs';
+import { createFormState, addItem, removeItem, updateItem, updateDocument, toDraftInput, validateFormState, validateSubmissionFormState, canSubmitFormState, formatQuantitySummary, countSummaryRows, conditionalField, validationMessages } from '../core/mutation-form-state.mjs';
 import { renderConditionalFieldCell, saveDraft, hydrateDraftFields } from '../pages/mutation-form.js';
 
 test('Draft save button exposes stable semantic binding hooks', () => {
@@ -101,6 +101,16 @@ test('submission form validation requires valid shipment time and nonblank opera
   assert.equal(result.ok, false);
   assert.equal(result.errors.shipmentAt, 'Tanggal dan waktu pengiriman wajib valid.');
   assert.equal(result.errors.senderName, 'Petugas pengirim wajib diisi.');
+});
+
+test('owner R03B.1 multi-category payload enables submission with optional fields empty', () => {
+  const state = createFormState({ originOutlet: 'MK3', destinationOutlet: 'MK2', shipmentAt: '2026-12-25T14:09:00.000Z', senderName: 'TEST R03B.1', shippingNotes: '', nominal: '', items: [
+    { category: 'Dus / Duplek', name: 'Dus Bekas', condition: 'dus', quantity: '50', unit: 'kg', bundleInfo: '' },
+    { category: 'Aset / Barkas', name: 'Kursi Kantor', condition: 'aset', quantity: '3', unit: 'unit', assetNumber: 'TEST-01' },
+    { category: 'Residu / Ex Property', name: 'Botol Plastik', condition: 'residu', quantity: '20', unit: 'kg' },
+  ] });
+  assert.equal(validateSubmissionFormState(state).ok, true);
+  assert.equal(canSubmitFormState(state), true);
 });
 
 test('quantity summary groups compatible units and excludes untouched rows', () => {

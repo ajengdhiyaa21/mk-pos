@@ -282,3 +282,29 @@ Source implementation completed for database infrastructure; database provisioni
 - Missing, malformed, ineligible, unknown-item, outlet, quantity, and unit source conditions fail closed.
 - Correction now rejects unknown/protected allocation and supports only constrained quantity-bucket corrections.
 - Status: ACCEPTED WITH LIMITATIONS. Source lifecycle supports `Dalam Pengiriman`; subsequent receipt integration is carried into R03B. Correction requires explicitly unallocated state; complex allocation correction needs owner decision. Browser interaction testing, production persistence, authentication, and authorization remain deferred.
+
+## R03B.1 Functional Mutasi Masuk - 2026-12-25
+
+- Mutasi Masuk now reads persisted mutation documents through a destination-scoped, read-only incoming repository boundary.
+- Drafts, other-destination documents, unauthorized actors, malformed storage, and unavailable storage fail closed or show distinct error handling.
+- The page now renders actual persisted document/item identity, sender, shipment metadata, status, search, status filter, empty state, and detail data.
+- Existing receipts are joined by stable source document/item identity and show actual versus approved quantities without fake approval or duplicate counting.
+- Receiving approval, Hold resolution, correction UI, and subsequent receipt workflow remain deferred to later R03B batches.
+- Browser interaction testing is NOT VERIFIED because the available Python Playwright runner has no installed Python runtime; HTTP smoke returned 200 and confirmed the dynamic template marker with no static operational row.
+
+## R03B.1-FIX.2 Mutation Workflow Recovery - 2026-12-25
+
+- Root cause: `mutasi-keluar` had no page-module binding and rendered static operational rows/print templates. A successful form notification therefore did not make the persisted document visible in the outgoing list, detail, or note flow; the incoming repository was already reading the shared persisted mutation namespace.
+- The outgoing page now reads the existing mutation repository, applies actor/outlet scope, searches and filters persisted documents, renders empty versus storage-error states, and opens a read-only note model from the selected stable document identity. No static operational fallback remains.
+- The recovery preserves existing send validation, status `Dalam Pengiriman`, stable numbering/identity, repository idempotency, draft behavior, destination-scoped Mutasi Masuk reads, and receipt integration. Print/preview does not create a mutation or receipt.
+- Focused outgoing integration tests: 4/4 PASS. Full frontend suite: 93/93 PASS. Go preview/router/render/handler tests, JavaScript syntax checks, CSS build, HTTP smoke, and `git diff --check` PASS.
+- Browser end-to-end interaction is NOT VERIFIED because no usable Playwright runtime is installed. Production persistence, authentication, and server-side authorization remain deferred.
+- Status: IMPLEMENTED WITH LIMITATIONS, pending owner browser retest for F09-F13 and owner review before any checkpoint.
+
+## R03B Functional Receiving Preparation - 2026-12-25
+
+- Closed the R03B.1 source-information gap: incoming detail now displays persisted item condition, asset number, and bundle information without caller re-entry or invented values.
+- Added the first receiving workflow slice on the existing receipt repository: per-item actual/hold inputs, unit-aware input steps, batch confirmation, atomic batch persistence, destination authorization, persisted-source verification, and duplicate initial-receipt protection.
+- Focused receiving integration tests: 6/6 PASS. Full frontend suite: 95/95 PASS. CSS build, JavaScript syntax, Go preview/router/render/handler tests, and `git diff --check` PASS.
+- Status lifecycle remains `Dalam Pengiriman` in this slice; `Dalam Penerimaan`/`Selesai`, Hold resolution, shortage resolution, excess decisions, and Pricing allocation integration remain deferred until their repository contracts are explicitly implemented and tested.
+- Browser interaction is NOT VERIFIED; owner manual retest remains required.

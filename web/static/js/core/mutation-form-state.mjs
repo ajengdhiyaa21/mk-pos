@@ -99,6 +99,8 @@ export function validateSubmissionFormState(state) {
   return { ok: Object.keys(result.errors).length === 0, errors: result.errors };
 }
 
+export function canSubmitFormState(state) { return validateSubmissionFormState(state).ok; }
+
 export function toDraftInput(state) {
   const nominal = parseNominal(state.nominal);
   if (!nominal.ok) throw new Error('Invalid nominal input');

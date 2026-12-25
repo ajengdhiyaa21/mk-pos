@@ -59,3 +59,15 @@ Frontend foundation acceptance is complete with limitations based on owner manua
 ### R03A.1 regression recovery
 
 R03A.1 is ACCEPTED WITH LIMITATIONS. Persisted source status currently supported is `Dalam Pengiriman`; initial and subsequent receipt events operate on the same verified receipt source, while subsequent receipt lifecycle integration proceeds to R03B. Correction remains fail-closed for unknown or protected allocation and requires explicit quantity buckets for a valid unallocated correction. Complex allocation correction, browser interaction testing, production persistence, authentication, and authorization remain deferred.
+
+### R03B.1 Functional Mutasi Masuk
+
+R03B.1 integrates the Mutasi Masuk list and detail with persisted mutation documents and existing receipt reads. It preserves destination outlet scope, stable source identity, empty/error states, and existing visual components. Receiving actions remain deferred; browser interaction testing is pending an available Playwright runtime.
+
+### R03B.1-FIX.2 Mutation Workflow Recovery
+
+The outgoing mutation workflow now consumes the same persisted repository used by the form and incoming page. Valid sent documents are visible in the scoped outgoing list after refresh, can be opened by stable ID, and produce a persisted-document note/print preview without creating duplicate mutations. Incoming visibility remains destination-scoped and receipt behavior remains unchanged. Automated verification is complete; browser interaction and production persistence/authentication remain deferred pending owner retest. Next stage after acceptance is R03B.2.
+
+### R03B receiving workflow slice
+
+Incoming detail now preserves the complete persisted source fields currently available. The first receiving slice adds per-item examination and atomic batch initial receipt persistence using the existing receipt namespace, including actual quantity, Hold quantity, unit validation, destination scope, and duplicate protection. Lifecycle transition to `Dalam Penerimaan`/`Selesai`, Hold/shortage resolution, excess decisions, and Pricing eligibility integration remain the next dependency-gated work; unresolved owner decisions stay fail-closed.

@@ -27,6 +27,22 @@ export function confirmInitialReceipt(storage, identity, input) {
   const applied = applyReceiptEvent(receipt, { id: input.eventId, type: 'initial.confirmed', actualQuantity: input.actualQuantity, approvedQuantity: input.approvedQuantity || 0, holdQuantity: input.holdQuantity || 0, rejectedQuantity: input.rejectedQuantity || 0, actorId: actor.id, at: input.at || new Date().toISOString() }); if (!applied.ok) return applied;
   const saved = write(storage, { ...parsed.data, receipts: [...parsed.data.receipts, applied.state] }); return saved.ok ? { ok: true, receipt: applied.state } : saved;
 }
+export function confirmReceiptBatch(storage, identity, sourceDocumentId, items, batchId) {
+  const actor = allowed(identity); if (!actor) return fail('unauthorized', 'Akses penerimaan ditolak.');
+  if (!sourceDocumentId || !Array.isArray(items) || !items.length || typeof batchId !== 'string' || !batchId) return fail('invalid-batch', 'Batch penerimaan tidak valid.');
+  const source = readPersistedDocumentById(storage, sourceDocumentId); if (!source.ok) return fail(source.reason, 'Dokumen mutasi sumber tidak dapat diverifikasi.');
+  const document = source.document; if (document.status !== 'Dalam Pengiriman' || document.destinationOutlet !== actor.outlet) return fail('source-ineligible', 'Dokumen mutasi belum memenuhi syarat penerimaan.');
+  const parsed = parse(storage); if (!parsed.ok) return parsed;
+  const nextReceipts = [...parsed.data.receipts]; const created = [];
+  for (const input of items) {
+    const item = document.items.find((value) => value.id === input?.sourceItemId); if (!item) return fail('not-found', 'Baris barang sumber tidak ditemukan.');
+    if (nextReceipts.some((value) => value.sourceDocumentId === document.id && value.sourceItemId === item.id)) return fail('duplicate', 'Penerimaan untuk baris mutasi tersebut sudah tersedia.');
+    const receipt = createReceiptState({ receiptId: input.receiptId || `${batchId}-${item.id}`, sourceDocumentId: document.id, sourceItemId: item.id, shippedQuantity: item.quantity, unit: item.unit, originOutlet: document.originOutlet, destinationOutlet: document.destinationOutlet, itemName: item.name, category: item.category });
+    const applied = applyReceiptEvent(receipt, { id: input.eventId || `${batchId}-${item.id}`, type: 'initial.confirmed', actualQuantity: input.actualQuantity, approvedQuantity: input.approvedQuantity || 0, holdQuantity: input.holdQuantity || 0, rejectedQuantity: input.rejectedQuantity || 0, actorId: actor.id, at: input.at || new Date().toISOString() });
+    if (!applied.ok) return applied; created.push(applied.state); nextReceipts.push(applied.state);
+  }
+  const saved = write(storage, { ...parsed.data, receipts: nextReceipts }); return saved.ok ? { ok: true, receipts: created } : saved;
+}
 export function resolveHold(storage, identity, receiptId, quantity, eventId) { return mutateHold(storage, identity, receiptId, { id: eventId, type: 'hold.approved', quantity, actorId: identity?.id, at: new Date().toISOString() }); }
 export function rejectHold(storage, identity, receiptId, quantity, reason, eventId) { if (!String(reason || '').trim()) return fail('reason-required', 'Alasan wajib diisi.'); return mutateHold(storage, identity, receiptId, { id: eventId, type: 'hold.rejected', quantity, reason, actorId: identity?.id, at: new Date().toISOString() }); }
 function mutateHold(storage, identity, receiptId, event) { if (!allowed(identity)) return fail('unauthorized', 'Akses penerimaan ditolak.'); const parsed = parse(storage); if (!parsed.ok) return parsed; const index = parsed.data.receipts.findIndex((v) => v.receiptId === receiptId && v.destinationOutlet === allowed(identity).outlet); return index < 0 ? fail('not-found', 'Receipt tidak ditemukan.') : saveEvent(storage, parsed.data, index, event); }
