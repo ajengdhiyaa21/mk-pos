@@ -1,6 +1,6 @@
 import { getIdentity, readSession } from '../core/mock-auth.mjs';
-import { listIncomingDocuments, readIncomingDocumentById } from '../core/mutation-storage.mjs';
-import { confirmReceiptBatch, listReceipts } from '../core/receipt-storage.mjs';
+import { listIncomingDocuments, readIncomingDocumentById, updateReceivingStatus } from '../core/mutation-storage.mjs';
+import { confirmReceiptBatch, deriveReceivingStatus, listReceipts } from '../core/receipt-storage.mjs';
 const esc = (value) => { const node = document.createElement('span'); node.textContent = value ?? ''; return node.innerHTML; };
 const date = (value) => value ? new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' }).format(new Date(value)) : '—';
 const qty = (value, unit) => `${new Intl.NumberFormat('id-ID').format(value)} ${unit || ''}`.trim();
