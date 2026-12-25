@@ -1,13 +1,11 @@
 import { icon } from '../core/icons.js';
 import { toast } from '../core/toast.js';
 import { getIdentity, hasPermission, readSession } from '../core/mock-auth.mjs';
-import { listCategories, listItems } from '../core/master-items.mjs';
-import { listPrices, listSpecialItems } from '../core/pricing.mjs';
-import { buildCatalog, calculateSubtotal, refreshCartPrices, saveSale, validateQuantity } from '../core/pos-sales.mjs';
+import { listSellablePricing, buildCatalog, calculateSubtotal, refreshCartPrices, saveSale, validateQuantity } from '../core/pos-sales.mjs';
 
 const storage = globalThis.localStorage; const session = readSession(); const identity = getIdentity(session); const $ = (s) => document.querySelector(s); const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); const money = (v) => `Rp ${new Intl.NumberFormat('id-ID').format(v)}`;
 const state = { query: '', kind: 'all', cart: [], method: 'Tunai', cash: 0, customer: '', proof: false, transactionId: null };
-const sourceData = () => ({ items: listItems(storage).items || [], categories: listCategories(storage).categories || [], prices: listPrices(storage).prices || [], specialItems: listSpecialItems(storage).specialItems || [], outlet: identity?.outlet });
+const sourceData = () => ({ items: [], categories: [], prices: listSellablePricing(storage, identity?.outlet), specialItems: [], outlet: identity?.outlet });
 const catalog = () => buildCatalog(sourceData()); const canSell = () => ['MK2', 'MK5'].includes(identity?.outlet) && hasPermission(session, 'pos');
 const totals = () => ({ itemCount: state.cart.reduce((sum, line) => sum + line.quantity, 0), total: state.cart.reduce((sum, line) => sum + line.subtotal, 0) });
 function filtered() { const q = state.query.toLowerCase(); return catalog().filter((item) => (state.kind === 'all' || state.kind === item.kind) && `${item.name} ${item.category}`.toLowerCase().includes(q)); }
