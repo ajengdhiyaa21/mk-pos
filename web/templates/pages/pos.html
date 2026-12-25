@@ -1,11 +1,11 @@
 {{define "content"}}
 <div
-    class="mb-5 flex flex-col gap-4 rounded-2xl bg-slate-900 p-5 text-white sm:flex-row sm:items-center sm:justify-between">
+    class="mb-5 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,.025)] sm:flex-row sm:items-center sm:justify-between">
     <div>
-        <div class="flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.14em] text-orange-400"><i
+        <div class="flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.14em] text-orange-600"><i
                 class="size-2 rounded-full bg-emerald-400"></i>Shift aktif • SH-0212-01</div>
-        <h1 class="mt-2 text-2xl font-semibold tracking-tight">Kasir MK2 — Pusat Barat</h1>
-        <p class="mt-1 text-xs text-slate-400">Siti Rahma • 02 Desember 2026 • Dibuka 08:00 WIB</p>
+        <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">POS Kasir</h1>
+        <p class="mt-1 text-xs text-slate-500">Kelola penjualan barang yang sudah memiliki harga aktif di outlet Anda.</p>
     </div>
     <div class="flex gap-2"><button
             class="flex h-10 items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 text-xs transition hover:bg-white/10"
@@ -27,6 +27,12 @@
                 <path d="M3 3v5h5"></path>
                 <path d="M12 7v5l4 2"></path>
             </svg>Riwayat Shift</button></div>
+</div>
+<div class="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-[10px] text-slate-500">Penjualan hari ini</p><p class="mt-2 text-xl font-semibold text-slate-900">Rp 0</p><p class="mt-1 text-[10px] text-slate-400">Dari transaksi tersimpan</p></div>
+    <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-[10px] text-slate-500">Transaksi hari ini</p><p class="mt-2 text-xl font-semibold text-slate-900">0</p><p class="mt-1 text-[10px] text-slate-400">Outlet aktif</p></div>
+    <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-[10px] text-slate-500">Barang tersedia</p><p class="mt-2 text-xl font-semibold text-orange-700">—</p><p class="mt-1 text-[10px] text-slate-400">Dari Pricing aktif</p></div>
+    <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-[10px] text-slate-500">Outlet penjualan</p><p class="mt-2 text-xl font-semibold text-slate-900">MK2 / MK5</p><p class="mt-1 text-[10px] text-slate-400">Sesuai kewenangan akun</p></div>
 </div>
 <div class="grid min-h-[680px] gap-4 xl:grid-cols-[minmax(0,1fr)_390px]">
     <div class="min-w-0" id="pos-catalog">
