@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createReceiptState, applyReceiptEvent, approvedReceiptQuantity, validateReceiptState } from '../core/receipt-domain.mjs';
-import { confirmInitialReceipt, initializeReceiptStore, listReceipts, approvedReceiptSources, resolveHold, receiveSubsequent, confirmExcess, resolveShortage, correctReceipt } from '../core/receipt-storage.mjs';
+import { confirmInitialReceipt, initializeReceiptStore, listReceipts, approvedReceiptSources, resolveHold, rejectHold, receiveSubsequent, confirmExcess, resolveShortage, correctReceipt, getReceiptEligibility } from '../core/receipt-storage.mjs';
 import { initializeSeed } from '../core/mutation-storage.mjs';
 import { normalizeDocument } from '../core/mutation-schema.mjs';
 const storage = () => ({ data: new Map(), getItem(k) { return this.data.has(k) ? this.data.get(k) : null; }, setItem(k, v) { this.data.set(k, String(v)); }, removeItem(k) { this.data.delete(k); } });
@@ -90,3 +90,7 @@ test('hold rejection requires a reason and subsequent excess remains unconfirmed
   const excess = applyReceiptEvent(result.state, { id: 'ev-3', type: 'subsequent.received', quantity: 5, approvedQuantity: 1, holdQuantity: 1, rejectedQuantity: 0 });
   assert.equal(excess.ok, true); assert.equal(excess.state.unconfirmedExcessQuantity, 3); assert.equal(excess.state.approvedQuantity, 3);
 });
+
+test('receipt eligibility exposes only approved quantity and fails closed for unresolved excess', () => { const store = storage(); seedReceiptSource(store, 'doc-el', 'item-el'); initializeReceiptStore(store); const receipt = confirmInitialReceipt(store, { id: 'penerima', outlet: 'MK2' }, { receiptId: 'rc-el', eventId: 'ev-el', sourceDocumentId: 'doc-el', sourceItemId: 'item-el', actualQuantity: 10, approvedQuantity: 10, holdQuantity: 0, rejectedQuantity: 0, destinationOutlet: 'MK2' }); assert.equal(receipt.ok, true); assert.equal(receiveSubsequent(store, { id: 'penerima', outlet: 'MK2' }, 'rc-el', 2, 0, 0, 'ev-el-2').ok, true); const result = getReceiptEligibility(store, { id: 'penerima', outlet: 'MK2' }, 'rc-el'); assert.equal(result.ok, true); assert.equal(result.approvedQuantity, 10); assert.equal(result.unconfirmedExcessQuantity, 2); assert.equal(result.eligible, false); });
+
+test('hold resolution and shortage resolution preserve actual quantity and history', () => { const store = storage(); seedReceiptSource(store, 'doc-res', 'item-res'); initializeReceiptStore(store); confirmInitialReceipt(store, { id: 'penerima', outlet: 'MK2' }, { receiptId: 'rc-res', eventId: 'ev-res', sourceDocumentId: 'doc-res', sourceItemId: 'item-res', actualQuantity: 6, approvedQuantity: 2, holdQuantity: 4, rejectedQuantity: 0, destinationOutlet: 'MK2' }); const hold = resolveHold(store, { id: 'penerima', outlet: 'MK2' }, 'rc-res', 2, 'hold-1'); assert.equal(hold.ok, true); const shortage = resolveShortage(store, { id: 'penerima', outlet: 'MK2' }, 'rc-res', 2, 'short-1', 'Alasan kurang'); assert.equal(shortage.ok, true); const receipt = listReceipts(store, { id: 'penerima', outlet: 'MK2' }).receipts[0]; assert.equal(receipt.actualQuantity, 6); assert.equal(receipt.approvedQuantity, 4); assert.equal(receipt.openShortageQuantity, 2); assert.equal(receipt.events.length, 3); });

@@ -308,3 +308,10 @@ Source implementation completed for database infrastructure; database provisioni
 - Focused receiving integration tests: 6/6 PASS. Full frontend suite: 95/95 PASS. CSS build, JavaScript syntax, Go preview/router/render/handler tests, and `git diff --check` PASS.
 - Status lifecycle remains `Dalam Pengiriman` in this slice; `Dalam Penerimaan`/`Selesai`, Hold resolution, shortage resolution, excess decisions, and Pricing allocation integration remain deferred until their repository contracts are explicitly implemented and tested.
 - Browser interaction is NOT VERIFIED; owner manual retest remains required.
+
+## R03B Phase A Receipt Contract Extension - 2026-12-25
+
+- Added receipt eligibility read contract exposing only approved quantity and failing closed for unresolved excess.
+- Corrected subsequent receipt bucket derivation so quantities beyond an already closed shortage remain unconfirmed excess rather than being misclassified as rejected.
+- Added regression coverage for Hold/shortage history preservation and receipt eligibility. Full frontend suite: 97/97 PASS.
+- Document lifecycle transitions and receiving resolution UI remain the next unfinished Phase A unit.
