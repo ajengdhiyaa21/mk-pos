@@ -55,3 +55,7 @@ R03A establishes receipt domain state, quantity invariants, browser-local persis
 ### R02D.5 closure
 
 Frontend foundation acceptance is complete with limitations based on owner manual evidence (33/33 across R02D.3-R02D.4) and fresh automated verification. The proposed next scope is R03 receipt integration planning and implementation; it must not create fake receipts or Pricing queue data, and must first resolve receipt eligibility, discrepancy handling, and available-quantity decisions.
+
+### R03A.1 regression recovery
+
+R03A.1 is ACCEPTED WITH LIMITATIONS. Persisted source status currently supported is `Dalam Pengiriman`; initial and subsequent receipt events operate on the same verified receipt source, while subsequent receipt lifecycle integration proceeds to R03B. Correction remains fail-closed for unknown or protected allocation and requires explicit quantity buckets for a valid unallocated correction. Complex allocation correction, browser interaction testing, production persistence, authentication, and authorization remain deferred.

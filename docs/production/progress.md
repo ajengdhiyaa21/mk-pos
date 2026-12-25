@@ -275,3 +275,10 @@ Source implementation completed for database infrastructure; database provisioni
 - Added versioned browser-local receipt domain/storage with stable source identities, quantity buckets, immutable events, permission checks, duplicate protection, and approved-source read contract.
 - Existing mutation records and POS/Pricing unavailable states remain unchanged. Receipt UI, Pricing queue/allocation, POS catalog, and database integration remain deferred.
 - Focused receipt tests: 8/8 PASS. Full regression and final verification remain pending owner review.
+
+## R03A.1 Persisted Mutation Source Verification - 2026-12-25
+
+- Receipt confirmation now verifies source documents/items through persisted mutation storage and derives source snapshots from the stored record.
+- Missing, malformed, ineligible, unknown-item, outlet, quantity, and unit source conditions fail closed.
+- Correction now rejects unknown/protected allocation and supports only constrained quantity-bucket corrections.
+- Status: ACCEPTED WITH LIMITATIONS. Source lifecycle supports `Dalam Pengiriman`; subsequent receipt integration is carried into R03B. Correction requires explicitly unallocated state; complex allocation correction needs owner decision. Browser interaction testing, production persistence, authentication, and authorization remain deferred.
