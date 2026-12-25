@@ -14,3 +14,10 @@ test('demo seed creates one persisted Dus Bekas scenario and is idempotent', () 
   assert.equal(second.created, false);
   assert.equal(JSON.parse(store.getItem('mk-pos.main-preserved.pricing')).prices.length, 2);
 });
+test('demo seed supports MK5 with a single-outlet receiver and remains idempotent', () => {
+  const store = storage();
+  const first = seedDusBekasDemo(store, 'MK5');
+  assert.equal(first.ok, true);
+  assert.equal(first.prices.every((value) => value.outlet === 'MK5'), true);
+  assert.equal(seedDusBekasDemo(store, 'MK5').created, false);
+});

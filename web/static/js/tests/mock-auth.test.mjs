@@ -11,7 +11,7 @@ test('valid login stores only trusted identity reference', () => {
 });
 
 test('all approved active accounts accept the prototype password', () => {
-  assert.deepEqual(Object.keys(IDENTITIES).sort(), ['admin', 'kasir-mk2', 'kasir-mk5', 'management', 'multi-role', 'penerima', 'pengirim', 'superadmin']);
+  assert.deepEqual(Object.keys(IDENTITIES).sort(), ['admin', 'admin-mk5', 'kasir-mk2', 'kasir-mk5', 'management', 'multi-role', 'penerima', 'penerima-mk5', 'pengirim', 'pengirim-mkm6', 'superadmin']);
   for (const identity of Object.values(IDENTITIES).filter((item) => item.active)) {
     assert.equal(login(identity.username, 'admin123').ok, true, identity.id);
   }

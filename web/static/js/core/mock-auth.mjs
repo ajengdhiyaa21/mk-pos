@@ -13,9 +13,12 @@ const ALL_APPLICATION = Object.freeze([...new Set(Object.values(ROUTE_PERMISSION
 export const IDENTITIES = Object.freeze({
   superadmin: { id: 'superadmin', username: 'superadmin', displayName: 'Superadmin Simulasi', roles: ['Superadmin'], outlet: 'MK2', active: true, permissions: [...ALL_APPLICATION, ...MASTER_ITEMS, ...PRICING] },
   admin: { id: 'admin', username: 'admin', displayName: 'Admin Simulasi', roles: ['Admin'], outlet: 'MK2', active: true, permissions: [...ALL_APPLICATION, ...MASTER_ITEMS, ...PRICING] },
+  'admin-mk5': { id: 'admin-mk5', username: 'admin-mk5', displayName: 'Admin MK5 Simulasi', roles: ['Admin'], outlet: 'MK5', active: true, permissions: ['dashboard', 'mutation-in', 'pricing.read', 'pricing.mk5.read', 'pricing.mk5.set', 'pricing.mk5.correct', 'pricing.mk5.history'] },
   management: { id: 'management', username: 'management', displayName: 'Management Simulasi', roles: ['Management'], outlet: 'MK2', active: true, permissions: [...MANAGEMENT, ...MASTER_ITEMS, ...PRICING] },
   pengirim: { id: 'pengirim', username: 'pengirim', displayName: 'Pengirim Simulasi', roles: ['Pengirim'], outlet: 'MK3', active: true, permissions: ['dashboard', 'mutation-out', 'mutation-new', 'discrepancy'] },
+  'pengirim-mkm6': { id: 'pengirim-mkm6', username: 'pengirim-mkm6', displayName: 'Pengirim MKM6 Simulasi', roles: ['Pengirim'], outlet: 'MKM6', active: true, permissions: ['dashboard', 'mutation-out', 'mutation-new', 'discrepancy'] },
   penerima: { id: 'penerima', username: 'penerima', displayName: 'Penerima Simulasi', roles: ['Penerima'], outlet: 'MK2', active: true, permissions: ['dashboard', 'mutation-in', 'discrepancy'] },
+  'penerima-mk5': { id: 'penerima-mk5', username: 'penerima-mk5', displayName: 'Penerima MK5 Simulasi', roles: ['Penerima'], outlet: 'MK5', active: true, permissions: ['dashboard', 'mutation-in', 'discrepancy'] },
   'kasir-mk2': { id: 'kasir-mk2', username: 'kasir-mk2', displayName: 'Kasir MK2 Simulasi', roles: ['Kasir'], outlet: 'MK2', active: true, permissions: CASHIER },
   'kasir-mk5': { id: 'kasir-mk5', username: 'kasir-mk5', displayName: 'Kasir MK5 Simulasi', roles: ['Kasir'], outlet: 'MK5', active: true, permissions: CASHIER },
   'multi-role': { id: 'multi-role', username: 'multi-role', displayName: 'Management & Kasir Simulasi', roles: ['Management', 'Kasir'], outlet: 'MK2', active: true, permissions: [...new Set([...MANAGEMENT, ...CASHIER])] },
