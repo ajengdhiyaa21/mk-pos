@@ -309,6 +309,13 @@ Source implementation completed for database infrastructure; database provisioni
 - Status lifecycle remains `Dalam Pengiriman` in this slice; `Dalam Penerimaan`/`Selesai`, Hold resolution, shortage resolution, excess decisions, and Pricing allocation integration remain deferred until their repository contracts are explicitly implemented and tested.
 - Browser interaction is NOT VERIFIED; owner manual retest remains required.
 
+## Final session checkpoint - Phase C / Phase D.1
+
+- POS checkout retains FIFO source allocations, immutable sales snapshots, availability rollback on failed writes, and nota preview/print from the saved snapshot.
+- Riwayat Penjualan is wired to persisted sales snapshots with actor/outlet scope, search, empty/error state, and reprint action.
+- Automated verification: 122/122 frontend tests, JavaScript syntax, CSS build, Go preview/router/render/handler, and `git diff --check` PASS. Browser interaction remains NOT VERIFIED.
+- Remaining limitations: full recovery interruption matrix, transfer verification, official nota format, complete demo coverage, and reports beyond Riwayat Penjualan.
+
 ## R03B Phase A Receipt Contract Extension - 2026-12-25
 
 - Added receipt eligibility read contract exposing only approved quantity and failing closed for unresolved excess.

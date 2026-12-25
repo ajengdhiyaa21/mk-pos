@@ -71,3 +71,7 @@ The outgoing mutation workflow now consumes the same persisted repository used b
 ### R03B receiving workflow slice
 
 Incoming detail now preserves the complete persisted source fields currently available. The first receiving slice adds per-item examination and atomic batch initial receipt persistence using the existing receipt namespace, including actual quantity, Hold quantity, unit validation, destination scope, and duplicate protection. Lifecycle transition to `Dalam Penerimaan`/`Selesai`, Hold/shortage resolution, excess decisions, and Pricing eligibility integration remain the next dependency-gated work; unresolved owner decisions stay fail-closed.
+
+### Next handover
+
+Phase D.1 Riwayat Penjualan is connected to persisted sales snapshots. Next executable task: implement D.2 Laporan Penjualan from the same sales namespace, then D.3 mutation report, D.4 discrepancy report, D.5 activity log, and dashboard integration. Manual UAT and browser verification remain pending for the office PC.
