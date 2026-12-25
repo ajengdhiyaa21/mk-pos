@@ -30,6 +30,12 @@
   }
 }
 
+/* POS cart uses spacing and card surfaces instead of dark separators. */
+#pos-checkout .border-b,
+#pos-checkout .border-t {
+  border-color: transparent !important;
+}
+
 @media print {
   body * {
     visibility: hidden !important;
