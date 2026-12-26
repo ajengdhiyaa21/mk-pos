@@ -39,7 +39,7 @@ export function hasPermission(session, permission) {
 }
 export function canAccessPath(session, pathname) {
   const permission = ROUTE_PERMISSIONS[pathname];
-  return !permission || hasPermission(session, permission);
+  return Boolean(permission && hasPermission(session, permission));
 }
 export function getLandingPath(session) {
   const identity = identityFromSession(session);

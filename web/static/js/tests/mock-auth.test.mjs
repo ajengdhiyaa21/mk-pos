@@ -49,7 +49,7 @@ test('landing and direct route access are fixed by policy', () => {
   assert.equal(getLandingPath({ identityId: 'kasir-mk5' }), '/pos');
   assert.equal(canAccessPath({ identityId: 'pengirim' }, '/pos'), false);
   assert.equal(canAccessPath({ identityId: 'management' }, '/laporan-mutasi'), true);
-  assert.equal(canAccessPath({ identityId: 'management' }, '/does-not-exist'), true);
+  assert.equal(canAccessPath({ identityId: 'management' }, '/does-not-exist'), false);
   assert.equal(isSessionValid({ identityId: 'unknown' }), false);
 });
 
