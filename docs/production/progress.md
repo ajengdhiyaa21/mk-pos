@@ -343,3 +343,12 @@ Implemented a read-only unified activity adapter from reliable browser-local his
 ## Phase E — Functional Role-Based Dashboard
 
 Implemented a permission-composed Dashboard adapter using persisted sales snapshots, mutation documents with canonical lifecycle, receipt buckets, pricing availability, and authorized sections. Static placeholder metrics and charts were replaced with actual period-aware values, outlet-scoped summaries, unit-separated quantities, current receiving attention, and empty/error-safe states. Existing dashboard visual structure is preserved. Browser interaction and final manual UAT remain pending.
+# Phase F.1 — Frontend Functional Audit
+
+- Status: AUDIT COMPLETE — FINDINGS DOCUMENTED, PENDING OWNER REVIEW.
+- Baseline audited: `06f29ea49efb4217e387a69b8886d848d53ff948`.
+- 23 registered routes and 17 frontend test files inspected.
+- Fresh browser verification was NOT VERIFIED because supported browser tooling is unavailable in the office environment.
+- Main findings: Dashboard permission sections are calculated but not rendered, Dashboard activity source is empty, and mutation/activity historical drill-down remains incomplete.
+- Deliverables: `frontend-functional-audit.md` and `frontend-completion-plan.md`.
+- Recommended next step: F.2 Operational Workflow Completion.

@@ -86,3 +86,8 @@ Connect `/log-aktivitas` to available persisted historical sources with read-onl
 ### Phase E — Functional Role-Based Dashboard
 
 Connect the existing Dashboard to canonical persisted sources with permission-based sections and historical date filtering. Preserve backlog items for mutation drill-down, receiving UI integration, activity coverage, payment verification limitations, browser verification, and final UAT. Next: Phase F — Frontend Functional Completion and Integration Audit.
+# Phase F.1 — Frontend Functional Audit
+
+- Audit-only checkpoint completed against current source and regression baseline.
+- Classification: READY WITH LIMITATIONS; not final frontend acceptance.
+- F.2 must address Dashboard section rendering/scoped calculations and operational workflow evidence before F.3 reports/dashboard closure.
