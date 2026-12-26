@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildActivityLog, filterActivities, paginateActivities } from '../pages/activity-log.js';
+import { buildActivityLog, buildActivityView, filterActivities, paginateActivities } from '../pages/activity-log.js';
 
 const sources = () => ({
   master: { activity: [{ id: 'a1', type: 'item.created', actor: 'Admin', at: '2026-12-26T08:00:00Z', after: { id: 'item-1', name: 'Dus', categoryId: 'cat-1' } }] },
@@ -49,4 +49,11 @@ test('activity pagination keeps older matching events accessible', () => {
   assert.equal(page.page, 5);
   assert.equal(page.rows[0].id, '100');
   assert.equal(page.rows.at(-1).id, '124');
+});
+
+test('builds paginated view from the complete filtered activity dataset', () => {
+  const activities = Array.from({ length: 125 }, (_, index) => ({ id: String(index), timestamp: `2026-12-26T00:00:00Z`, module: index % 2 ? 'POS' : 'Penerimaan', actor: 'Aktor', entity: `Item ${index}`, reference: String(index), actionLabel: 'Aktivitas', action: 'sale.completed', outlet: 'MK2' }));
+  const view = buildActivityView(activities, { search: 'Item 124' }, 1, 25);
+  assert.equal(view.pagination.total, 1);
+  assert.equal(view.rows[0].id, '124');
 });
