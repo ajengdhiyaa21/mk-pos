@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildMutationReport, filterMutationDocuments } from '../pages/mutation-report.js';
+import { buildMutationReport, buildMutationDetail, filterMutationDocuments } from '../pages/mutation-report.js';
 
 const doc = (overrides = {}) => ({ id: 'd1', number: 'MUT-MK3-261225-001', status: 'Dalam Pengiriman', originOutlet: 'MK3', destinationOutlet: 'MK2', senderName: 'Budi', shipmentAt: '2026-12-25T01:00:00Z', items: [{ id: 'i1', name: 'Dus', category: 'Dus / Duplek', quantity: 10, unit: 'kg' }], ...overrides });
 const receipt = (overrides = {}) => ({ receiptId: 'r1', sourceDocumentId: 'd1', sourceItemId: 'i1', actualQuantity: 8, approvedQuantity: 6, holdQuantity: 2, rejectedQuantity: 0, openShortageQuantity: 2, unconfirmedExcessQuantity: 0, events: [], ...overrides });
@@ -24,4 +24,11 @@ test('filters report documents and keeps compatible quantity units separate', ()
 
 test('returns storage error state without fabricated rows', () => {
   assert.deepEqual(buildMutationReport(null, []), { ok: false, error: 'Data mutasi tidak tersedia.' });
+});
+
+test('builds read-only mutation detail with deterministic receipt history', () => {
+  const detail = buildMutationDetail(doc(), [{ ...receipt(), events: [{ id: 'e2', type: 'hold.approved', at: '2026-12-26T02:00:00Z', actorId: 'r1' }, { id: 'e1', type: 'initial.confirmed', at: '2026-12-26T01:00:00Z', actorId: 'r1' }] }]);
+  assert.equal(detail.document.number, 'MUT-MK3-261225-001');
+  assert.deepEqual(detail.events.map((event) => event.id), ['e1', 'e2']);
+  assert.equal(detail.items[0].approved, 6);
 });
