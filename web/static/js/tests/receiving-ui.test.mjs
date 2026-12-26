@@ -1,0 +1,5 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { receiptHistoryRows, receivingActionValidation } from '../pages/receiving.js';
+test('receiving action validation rejects invalid quantities and required reasons', () => { assert.equal(receivingActionValidation('subsequent', '0').ok, false); assert.equal(receivingActionValidation('shortage', '2', '').error, 'Alasan wajib diisi.'); assert.deepEqual(receivingActionValidation('shortage', '2.5', ' Selisih permanen '), { ok: true, quantity: 2.5, reason: 'Selisih permanen' }); });
+test('receipt history rows preserve persisted event identity without fabricated fields', () => { assert.deepEqual(receiptHistoryRows({ events: [{ id: 'e1', type: 'initial.confirmed', at: '2026-12-26T08:00:00Z', actorId: 'penerima' }, { id: 'e2', type: 'shortage.resolved', at: '2026-12-26T09:00:00Z', reason: 'Selisih' }] }), [{ id: 'e1', type: 'initial.confirmed', at: '2026-12-26T08:00:00Z', actorId: 'penerima', quantity: null, reason: '' }, { id: 'e2', type: 'shortage.resolved', at: '2026-12-26T09:00:00Z', actorId: 'Tidak tersedia', quantity: null, reason: 'Selisih' }]); });

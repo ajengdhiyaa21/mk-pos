@@ -91,3 +91,8 @@ Connect the existing Dashboard to canonical persisted sources with permission-ba
 - Audit-only checkpoint completed against current source and regression baseline.
 - Classification: READY WITH LIMITATIONS; not final frontend acceptance.
 - F.2 must address Dashboard section rendering/scoped calculations and operational workflow evidence before F.3 reports/dashboard closure.
+
+# Phase F.2.1 — Receiving UI Completion
+
+- Inline receiving actions and persisted event history are implemented.
+- Next: F.2.2 receipt-to-Pricing integration verification, then F.2.3 Pricing-to-POS end-to-end verification.

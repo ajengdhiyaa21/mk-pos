@@ -352,3 +352,12 @@ Implemented a permission-composed Dashboard adapter using persisted sales snapsh
 - Main findings: Dashboard permission sections are calculated but not rendered, Dashboard activity source is empty, and mutation/activity historical drill-down remains incomplete.
 - Deliverables: `frontend-functional-audit.md` and `frontend-completion-plan.md`.
 - Recommended next step: F.2 Operational Workflow Completion.
+
+# Phase F.2.1 — Receiving UI Completion
+
+- Status: IMPLEMENTED — CHECKPOINT PENDING OWNER REVIEW.
+- Replaced receiving `window.prompt` actions with an inline modal form.
+- Added Indonesian quantity/reason validation and first-field focus behavior.
+- Added persisted receipt event history in Mutasi Masuk detail without fabricated events.
+- Focused receiving/UI tests and full frontend suite: 144/144 PASS.
+- Browser verification remains NOT VERIFIED because browser automation is unavailable.
