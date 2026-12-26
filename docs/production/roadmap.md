@@ -102,3 +102,9 @@ Connect the existing Dashboard to canonical persisted sources with permission-ba
 - Receipt eligibility remains the only active Pricing source contract.
 - Price records now retain stable identity and source receipt/mutation provenance for POS and history.
 - Next: F.2.3 Pricing-to-POS integration and revalidation verification.
+
+# Phase F.2.3 — Pricing to POS Integration
+
+- POS revalidation now has a domain-level stale-price and total-integrity guard.
+- Sales snapshots retain payment status needed by reports while preserving outlet and price record identity.
+- F.2.1–F.2.3 remain pending owner review and browser UAT.

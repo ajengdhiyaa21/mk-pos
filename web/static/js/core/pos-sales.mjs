@@ -11,7 +11,7 @@ export function saveSale(storage, sale) {
   if (!sale?.id || !['MK2', 'MK5'].includes(sale.outlet) || !Array.isArray(sale.lines) || !sale.lines.length) return fail('invalid-sale');
   const parsed = parse(storage); if (!parsed.ok) return parsed;
   const existing = parsed.data.sales.find((value) => value.id === sale.id); if (existing) return { ok: true, duplicate: true, sale: existing };
-  const pricingRaw = storage?.getItem('mk-pos.main-preserved.pricing'); let pricingData = null;
+  const pricingRaw = storage?.getItem('mk-pos.main-preserved.pricing'); let pricingData = null; let expectedTotal = 0;
   if (pricingRaw) {
     try {
       pricingData = JSON.parse(pricingRaw); if (pricingData?.version !== 1 || !Array.isArray(pricingData.prices)) return fail('malformed-pricing');
@@ -19,6 +19,9 @@ export function saveSale(storage, sale) {
       for (const line of snapshotLines) {
         const anchor = nextPrices.find((value) => value.id === (line.priceId || line.itemId) && value.outlet === sale.outlet);
         if (!anchor) return fail('product-unavailable');
+        const valid = validateQuantity(Number(line.quantity), line.unit || anchor.unit); if (!valid.ok) return valid;
+        const currentPrice = Number(anchor.amount ?? anchor.price); if (!Number.isFinite(Number(line.unitPrice)) || Number(line.unitPrice) !== currentPrice) return fail('stale-price');
+        line.subtotal = calculateSubtotal(Number(line.quantity), currentPrice); expectedTotal += line.subtotal;
         if (String(line.unit).toLowerCase() === 'kg') {
           const records = nextPrices.filter((value) => value.outlet === sale.outlet && value.unit === 'kg' && value.itemName === anchor.itemName && value.category === anchor.category && value.condition === anchor.condition && Number(value.amount ?? value.price) === Number(anchor.amount ?? anchor.price));
           const allocations = allocateFIFO(records, line.quantity, sale.outlet); if (!allocations.length) return fail('overselling');
@@ -31,7 +34,8 @@ export function saveSale(storage, sale) {
       sale = { ...sale, lines: snapshotLines }; pricingData = { ...pricingData, prices: nextPrices };
     } catch { return fail('malformed-pricing'); }
   }
-  const snapshot = JSON.parse(JSON.stringify({ ...sale, createdAt: sale.createdAt || new Date().toISOString() })); const previousSales = storage.getItem(SALES_STORAGE_KEY);
+  if (pricingRaw && Number(sale.total) !== expectedTotal) return fail('total-mismatch');
+  const snapshot = JSON.parse(JSON.stringify({ ...sale, paymentStatus: sale.paymentStatus || (sale.method === 'Tunai' ? 'verified' : 'pending'), createdAt: sale.createdAt || new Date().toISOString() })); const previousSales = storage.getItem(SALES_STORAGE_KEY);
   try { storage.setItem(SALES_STORAGE_KEY, JSON.stringify({ ...parsed.data, sales: [...parsed.data.sales, snapshot] })); if (pricingData) storage.setItem('mk-pos.main-preserved.pricing', JSON.stringify(pricingData)); return { ok: true, sale: snapshot }; }
   catch { try { if (previousSales === null) storage.removeItem?.(SALES_STORAGE_KEY); else storage.setItem(SALES_STORAGE_KEY, previousSales); if (pricingRaw === null) storage.removeItem?.('mk-pos.main-preserved.pricing'); else storage.setItem('mk-pos.main-preserved.pricing', pricingRaw); } catch {} return fail('write-failed'); }
 }

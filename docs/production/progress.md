@@ -369,3 +369,12 @@ Implemented a permission-composed Dashboard adapter using persisted sales snapsh
 - New price records preserve stable price identity, source mutation document/item IDs, outlet, unit, condition, and available quantity.
 - Added regression coverage for price provenance and stable record identity.
 - Fresh frontend suite: 145/145 PASS.
+
+# Phase F.2.3 — Pricing to POS Integration
+
+- Status: IMPLEMENTED — CHECKPOINT PENDING OWNER REVIEW.
+- POS domain now rejects stale unit prices and mismatched transaction totals before persistence.
+- New sales snapshots include explicit `paymentStatus` while preserving existing status semantics.
+- Stable price record IDs and receipt provenance flow into POS validation and sale snapshots.
+- Fresh frontend suite: 146/146 PASS.
+- Browser verification remains NOT VERIFIED.
