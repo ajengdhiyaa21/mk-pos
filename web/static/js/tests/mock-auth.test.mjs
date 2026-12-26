@@ -53,6 +53,18 @@ test('landing and direct route access are fixed by policy', () => {
   assert.equal(isSessionValid({ identityId: 'unknown' }), false);
 });
 
+test('default landing follows the approved destination for every mock account', () => {
+  const expected = {
+    superadmin: '/', admin: '/', 'admin-mk5': '/', management: '/',
+    pengirim: '/mutasi-keluar', 'pengirim-mkm6': '/mutasi-keluar',
+    penerima: '/mutasi-masuk', 'penerima-mk5': '/mutasi-masuk',
+    'kasir-mk2': '/pos', 'kasir-mk5': '/pos', 'multi-role': '/pos',
+  };
+  for (const [identityId, destination] of Object.entries(expected)) {
+    assert.equal(getLandingPath({ identityId }), destination, identityId);
+  }
+});
+
 test('admin and superadmin can access every existing application route', () => {
   const paths = Object.keys(ROUTE_PERMISSIONS);
   for (const identityId of ['admin', 'superadmin']) {

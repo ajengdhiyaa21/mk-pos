@@ -45,6 +45,7 @@ export function getLandingPath(session) {
   const identity = identityFromSession(session);
   if (!identity) return '/login';
   if (hasPermission(session, 'pos') && identity.roles.includes('Kasir')) return '/pos';
+  if (identity.roles.some((role) => ['Superadmin', 'Admin', 'Management'].includes(role))) return '/';
   if (hasPermission(session, 'mutation-out')) return '/mutasi-keluar';
   if (hasPermission(session, 'mutation-in')) return '/mutasi-masuk';
   return '/';
