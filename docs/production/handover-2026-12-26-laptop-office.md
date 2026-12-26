@@ -85,4 +85,33 @@ If local backend work or other changes exist, back them up and review their owne
 
 Implement D.2 Laporan Penjualan from `mk-pos.main-preserved.sales`, reusing the existing persisted snapshot contract and authorized outlet scope. Then continue D.3, D.4, D.5, and Dashboard. Do not begin by resetting office local changes.
 
-Status: SAFE WITH LIMITATIONS — source code is committed and remote-synchronized, but browser UAT and the limitations above remain open.
+## Final Phase G handover
+
+- Latest pushed frontend checkpoint before this update: `e33aa4dcde3ab829e7e459c693136c17727b9ab1`.
+- Frontend regression: `166/166 PASS`; F.5 integration: `3/3 PASS`.
+- Manual UAT checklist: `docs/production/frontend-manual-uat.md`.
+- Preview startup:
+  ```powershell
+  $env:APP_ENV="development"
+  $env:PORT="18081"
+  go run ./cmd/frontend-preview
+  ```
+- Mock accounts use password `admin123`; use only configured identities listed above.
+- Browser localStorage/sessionStorage is local to each laptop and is not synchronized by GitHub.
+- Protected office files remain excluded and must not be copied automatically: `cmd/server/main.go`, `internal/config/config.go`, `docs/production/database.md`, `docs/production/open-decisions.md`.
+- `web/static/css/app.css` is generated from tracked `web/static/css/input.css`; isolated output matches the current working-tree CSS hash and is included in the handover checkpoint.
+- Browser E2E, physical printing, production authorization, database persistence, and owner UAT remain outstanding.
+- Laptop setup:
+  ```powershell
+  git clone https://github.com/ajengdhiyaa21/mk-pos.git
+  Set-Location .\mk-pos
+  git switch production/mvp
+  git fetch origin
+  git status --short --branch
+  git rev-parse origin/production/mvp
+  npm ci
+  go mod verify
+  ```
+  If an existing repository has uncommitted changes or divergence, stop and back it up before synchronizing. Do not use `git clean`, `git reset`, or destructive restore commands.
+
+Status: READY FOR MANUAL UAT WITH DOCUMENTED LIMITATIONS.
