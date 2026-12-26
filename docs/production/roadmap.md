@@ -86,6 +86,10 @@ Connect `/log-aktivitas` to available persisted historical sources with read-onl
 ### Phase E — Functional Role-Based Dashboard
 
 Connect the existing Dashboard to canonical persisted sources with permission-based sections and historical date filtering. Preserve backlog items for mutation drill-down, receiving UI integration, activity coverage, payment verification limitations, browser verification, and final UAT. Next: Phase F — Frontend Functional Completion and Integration Audit.
+
+### MB-06 — Master Barang Reference Integration
+
+Accepted after owner manual UAT 14/14 PASS. Reference autocomplete, stable mutation linkage, draft persistence, manual fallback, and proposal source idempotency are checkpointed. Remaining limitations are localStorage recovery/concurrency and deferred backend durable outbox. Next: MB-07 Standardization UI, only after owner instruction.
 # Phase F.1 — Frontend Functional Audit
 
 - Audit-only checkpoint completed against current source and regression baseline.

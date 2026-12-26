@@ -1,6 +1,7 @@
 import { getIdentity } from './mock-auth.mjs';
 import { isDocumentShape, MUTATION_SCHEMA_VERSION, normalizeDocument, validatePersistedCollection } from './mutation-schema.mjs';
 import { createDraft as makeDraft, sendDraft as makeSent, validateDraft, validateForSend } from './mutation-domain.mjs';
+import { resolveReference, recordProposalSource, createPendingOperation, proposalSourceKey } from './master-items.mjs';
 
 export const MUTATION_STORAGE_KEY = 'mk-pos.main-preserved.mutations';
 const NUMBER_PATTERN = /^MUT-[A-Z0-9]+-\d{6}-\d{3}$/;
@@ -34,8 +35,37 @@ function retryFingerprint(document) {
     nominal: document.nominal,
     shipmentAt: document.shipmentAt,
     senderName: document.senderName,
-    items: document.items.map((item) => ({ id: item.id, category: item.category, name: item.name, condition: item.condition, quantity: item.quantity, unit: item.unit, customUnit: item.customUnit, assetNumber: item.assetNumber, bundleInfo: item.bundleInfo })),
+    items: document.items.map((item) => ({ id: item.id, masterItemId: item.masterItemId, category: item.category, name: item.name, condition: item.condition, quantity: item.quantity, unit: item.unit, customUnit: item.customUnit, assetNumber: item.assetNumber, bundleInfo: item.bundleInfo })),
   });
+}
+
+function canonicalItems(storage, actor, items, strict = true) {
+  const warnings = [];
+  const result = items.map((item) => {
+    if (!item.masterItemId) return { ...item, masterItemId: null };
+    const reference = resolveReference(storage, actor, item.masterItemId);
+    if (!reference.ok) { if (strict) return reference; warnings.push(reference.reason); return { ...item }; }
+    return { ...item, masterItemId: reference.item.id, name: reference.item.name, category: reference.item.category };
+  });
+  const failed = result.find((value) => value?.ok === false);
+  return failed || { ok: true, items: result, warnings };
+}
+function proposalForPersisted(storage, document) {
+  const recovery = [];
+  for (const item of document.items) {
+    if (item.masterItemId) continue;
+    const source = { sourceDocumentId: document.id, sourceItemId: item.id, sourceOutlet: document.originOutlet, originalName: item.name, categoryId: ({ 'Barang Dagangan': 'cat-dagang', 'Dus / Duplek': 'cat-dus', 'Aset / Barkas': 'cat-aset', 'Residu / Ex Property': 'cat-residu' })[item.category], quantity: item.quantity, unit: item.unit };
+    const saved = recordProposalSource(storage, source);
+    if (!saved.ok) { const pending = createPendingOperation(storage, { operationId: `proposal:${proposalSourceKey(source)}`, operation: 'proposal.create', sourceKey: proposalSourceKey(source) }); recovery.push({ sourceKey: proposalSourceKey(source), reason: saved.reason, pending: pending.ok }); }
+  }
+  return recovery.length ? { state: 'recovery-required', sources: recovery } : { state: 'complete' };
+}
+export function reconcileSentManualProposals(storage, identity, documentId) {
+  if (!actorAllowed(identity)) return fail('unauthorized', 'Aktor tidak memiliki akses mutasi keluar.');
+  if (!String(documentId || '').trim()) return fail('invalid-input', 'Dokumen rekonsiliasi wajib ditentukan.');
+  const result = readDocumentById(storage, identity, documentId); if (!result.ok) return result;
+  if (result.document.status !== 'Dalam Pengiriman') return { ok: true, state: 'not-eligible', document: result.document };
+  return { ok: true, state: proposalForPersisted(storage, result.document).state, document: result.document };
 }
 
 export function initializeSeed(storage, seedDocuments) {
@@ -62,7 +92,7 @@ export function createDraft(storage, input, identity, clock) {
   if (!actorAllowed(identity)) return fail('unauthorized', 'Aktor tidak memiliki akses mutasi keluar.');
   const parsed = parse(storage); if (!parsed.ok) return parsed;
   try {
-    const document = normalizeDocument({ ...makeDraft(input, trusted(identity), clock, [...parsed.data.documents, ...parsed.data.numbering.usedNumbers.map((number) => ({ number }))]), items: input?.items || [], shipmentAt: input?.shipmentAt ?? null, senderName: input?.senderName ?? '', shippingNotes: input?.shippingNotes ?? '', nominal: input?.nominal ?? null });
+    const refs = canonicalItems(storage, trusted(identity), input?.items || [], false); const document = normalizeDocument({ ...makeDraft(input, trusted(identity), clock, [...parsed.data.documents, ...parsed.data.numbering.usedNumbers.map((number) => ({ number }))]), items: refs.ok ? refs.items : input?.items || [], shipmentAt: input?.shipmentAt ?? null, senderName: input?.senderName ?? '', shippingNotes: input?.shippingNotes ?? '', nominal: input?.nominal ?? null });
     const validation = validateDraft(document); if (!validation.ok) return { ...fail('invalid-input', 'Draft tidak valid.'), errors: validation.errors };
     const result = persistData(storage, { ...parsed.data, documents: [...parsed.data.documents, document], numbering: { usedNumbers: [...new Set([...parsed.data.numbering.usedNumbers, document.number])] } });
     return result.ok ? { ok: true, document } : result;
@@ -72,7 +102,7 @@ export function createDraft(storage, input, identity, clock) {
 export function updateDraft(storage, documentId, patch, identity, clock = () => new Date().toISOString()) {
   if (!actorAllowed(identity)) return fail('unauthorized', 'Aktor tidak memiliki akses mutasi keluar.'); const parsed = parse(storage); if (!parsed.ok) return parsed;
   const current = owned(parsed.data, identity, documentId); if (!current) return fail('not-found', 'Draft mutasi tidak ditemukan.'); if (current.status !== 'Draft') return fail('invalid-transition', 'Dokumen tidak dapat diubah.');
-  const candidate = normalizeDocument({ ...current, ...patch, id: current.id, number: current.number, originOutlet: current.originOutlet, ownerOutlet: current.ownerOutlet, creator: current.creator, createdAt: current.createdAt, updatedAt: clock(), status: 'Draft' }); const validation = validateDraft(candidate); if (!validation.ok) return { ...fail('invalid-input', 'Draft tidak valid.'), errors: validation.errors };
+  const refs = canonicalItems(storage, trusted(identity), patch.items || current.items, false); const candidate = normalizeDocument({ ...current, ...patch, items: refs.ok ? refs.items : patch.items || current.items, id: current.id, number: current.number, originOutlet: current.originOutlet, ownerOutlet: current.ownerOutlet, creator: current.creator, createdAt: current.createdAt, updatedAt: clock(), status: 'Draft' }); const validation = validateDraft(candidate); if (!validation.ok) return { ...fail('invalid-input', 'Draft tidak valid.'), errors: validation.errors };
   const result = persistData(storage, { ...parsed.data, documents: parsed.data.documents.map((value) => value.id === documentId ? candidate : value) }); return result.ok ? { ok: true, document: candidate } : result;
 }
 
@@ -83,14 +113,14 @@ export function deleteDraft(storage, documentId, identity) {
 
 export function sendDraft(storage, documentId, identity, clock = () => new Date().toISOString()) {
   if (!actorAllowed(identity)) return fail('unauthorized', 'Aktor tidak memiliki akses mutasi keluar.'); const parsed = parse(storage); if (!parsed.ok) return parsed; const current = owned(parsed.data, identity, documentId); if (!current) return fail('not-found', 'Dokumen mutasi tidak ditemukan.'); if (current.status !== 'Draft') return fail('invalid-transition', 'Dokumen sudah terkirim.'); const validation = validateForSend(current); if (!validation.ok) return { ...fail('invalid-input', 'Dokumen belum memenuhi validasi pengiriman.'), errors: validation.errors };
-  const sent = makeSent(current, trusted(identity), clock); const result = persistData(storage, { ...parsed.data, documents: parsed.data.documents.map((value) => value.id === documentId ? sent : value) }); return result.ok ? { ok: true, document: sent } : result;
+  const refs = canonicalItems(storage, trusted(identity), current.items, true); if (!refs.ok) return refs; const sent = makeSent({ ...current, items: refs.items }, trusted(identity), clock); const result = persistData(storage, { ...parsed.data, documents: parsed.data.documents.map((value) => value.id === documentId ? sent : value) }); return result.ok ? { ok: true, document: sent, proposalRecovery: proposalForPersisted(storage, sent) } : result;
 }
 
 export function directSend(storage, input, identity, clock = () => new Date().toISOString()) {
   if (!actorAllowed(identity)) return fail('unauthorized', 'Aktor tidak memiliki akses mutasi keluar.'); const parsed = parse(storage); if (!parsed.ok) return parsed;
   try {
-  const draft = makeDraft(input, trusted(identity), clock, [...parsed.data.documents, ...parsed.data.numbering.usedNumbers.map((number) => ({ number }))]); const candidate = normalizeDocument({ ...draft, id: input?.documentId || draft.id, items: input?.items || [], shipmentAt: input?.shipmentAt ?? null, senderName: input?.senderName ?? '', shippingNotes: input?.shippingNotes ?? '', nominal: input?.nominal ?? null }); const validation = validateForSend(candidate); if (!validation.ok) return { ...fail('invalid-input', 'Dokumen belum memenuhi validasi pengiriman.'), errors: validation.errors };
+  const draft = makeDraft(input, trusted(identity), clock, [...parsed.data.documents, ...parsed.data.numbering.usedNumbers.map((number) => ({ number }))]); const refs = canonicalItems(storage, trusted(identity), input?.items || [], true); if (!refs.ok) return refs; const candidate = normalizeDocument({ ...draft, id: input?.documentId || draft.id, items: refs.items, shipmentAt: input?.shipmentAt ?? null, senderName: input?.senderName ?? '', shippingNotes: input?.shippingNotes ?? '', nominal: input?.nominal ?? null }); const validation = validateForSend(candidate); if (!validation.ok) return { ...fail('invalid-input', 'Dokumen belum memenuhi validasi pengiriman.'), errors: validation.errors };
     if (input?.documentId) { const existing = owned(parsed.data, identity, input.documentId); if (existing?.status === 'Dalam Pengiriman') return retryFingerprint(existing) === retryFingerprint(candidate) ? { ok: true, document: existing, idempotent: true } : fail('duplicate', 'Identitas dokumen sudah digunakan dengan data berbeda.'); if (existing) return fail('duplicate', 'Identitas dokumen sudah digunakan.'); }
-    const sent = makeSent(candidate, trusted(identity), clock); const result = persistData(storage, { ...parsed.data, documents: [...parsed.data.documents, sent], numbering: { usedNumbers: [...new Set([...parsed.data.numbering.usedNumbers, sent.number])] } }); return result.ok ? { ok: true, document: sent } : result;
+    const sent = makeSent(candidate, trusted(identity), clock); const result = persistData(storage, { ...parsed.data, documents: [...parsed.data.documents, sent], numbering: { usedNumbers: [...new Set([...parsed.data.numbering.usedNumbers, sent.number])] } }); return result.ok ? { ok: true, document: sent, proposalRecovery: proposalForPersisted(storage, sent) } : result;
   } catch (error) { return fail('invalid-input', error.message); }
 }

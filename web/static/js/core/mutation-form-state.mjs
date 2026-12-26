@@ -4,7 +4,7 @@ import { groupQuantities } from './mutation-domain.mjs';
 const makeId = (prefix) => `${prefix}-${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`}`;
 
 export function createItem(overrides = {}) {
-  return { id: overrides.id || makeId('item'), category: overrides.category || 'Barang Dagangan', name: overrides.name ?? '', condition: overrides.condition ?? overrides.description ?? '', assetNumber: overrides.assetNumber ?? null, bundleInfo: overrides.bundleInfo ?? null, quantity: overrides.quantity ?? '', unit: overrides.unit || 'pcs', customUnit: overrides.customUnit ?? null };
+  return { id: overrides.id || makeId('item'), masterItemId: overrides.masterItemId ?? null, category: overrides.category || 'Barang Dagangan', name: overrides.name ?? '', condition: overrides.condition ?? overrides.description ?? '', assetNumber: overrides.assetNumber ?? null, bundleInfo: overrides.bundleInfo ?? null, quantity: overrides.quantity ?? '', unit: overrides.unit || 'pcs', customUnit: overrides.customUnit ?? null };
 }
 
 export function createFormState({ documentId = makeId('doc'), originOutlet = null, destinationOutlet = null, number = null, creator = null, shippingNotes = '', nominal = '', shipmentAt = new Date().toISOString(), senderName = '', items = [createItem()] } = {}) {

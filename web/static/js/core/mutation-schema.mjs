@@ -20,7 +20,7 @@ function normalizeItem(item = {}) {
   const category = CATEGORIES.includes(item.category) ? item.category : null;
   const unit = UNITS.includes(item.unit) ? item.unit : null;
   return {
-    id: item.id || id('item'), category, name: item.name ?? '', condition: item.condition ?? '',
+    id: item.id || id('item'), masterItemId: typeof item.masterItemId === 'string' && item.masterItemId.trim() ? item.masterItemId.trim() : null, category, name: item.name ?? '', condition: item.condition ?? '',
     quantity: item.quantity ?? null, unit, customUnit: unit === 'Lainnya' ? (item.customUnit || null) : null,
     assetNumber: category === 'Aset / Barkas' || category === 'Residu / Ex Property' ? (item.assetNumber || null) : null,
     bundleInfo: category === 'Dus / Duplek' ? (item.bundleInfo || null) : null,
@@ -55,6 +55,7 @@ export function isDocumentShape(document) {
   const ids = new Set();
   const validItems = document.items.every((item) => {
     if (!item || typeof item.id !== 'string' || !item.id.trim() || ids.has(item.id)) return false;
+    if (item.masterItemId !== undefined && item.masterItemId !== null && (typeof item.masterItemId !== 'string' || !item.masterItemId.trim())) return false;
     if (item.category !== null && !CATEGORIES.includes(item.category)) return false;
     if (typeof item.name !== 'string' || (item.unit !== null && !UNITS.includes(item.unit))) return false;
     if (document.status === 'Dalam Pengiriman' && (!CATEGORIES.includes(item.category) || !item.name.trim() || !UNITS.includes(item.unit))) return false;

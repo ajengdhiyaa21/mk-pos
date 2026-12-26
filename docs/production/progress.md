@@ -386,3 +386,11 @@ Implemented a permission-composed Dashboard adapter using persisted sales snapsh
 - Owner manual checklist: `docs/production/frontend-manual-uat.md`.
 - Browser E2E, physical printing, production authorization, and database persistence remain NOT VERIFIED.
 - Status: READY FOR MANUAL UAT WITH DOCUMENTED LIMITATIONS.
+
+# MB-06 — Master Barang Reference Integration
+
+- Status: ACCEPTED after owner manual UAT 14/14 PASS; checkpoint pending.
+- UAT-H2-001 resolved: active-only autocomplete, alias search, reference selection, name/category lock, replace, release, manual fallback, and draft reload verified by owner.
+- Proposal lifecycle and recovery repository tests verified; localStorage remains non-atomic across namespaces and backend durable outbox remains deferred.
+- Browser verification evidence: isolated Chrome interaction passed; owner browser retest passed 14/14.
+- Next: MB-07 Standardization UI, pending owner instruction.

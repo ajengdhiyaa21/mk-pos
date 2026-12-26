@@ -96,6 +96,17 @@ export function listReferenceItems(storage, actor, query = '', categoryId = null
   return { ok: true, items };
 }
 
+export function resolveReference(storage, actor, itemId) {
+  if (!allowed(actor, referencePermission)) return fail('unauthorized', 'Pencarian referensi Master Barang tidak diizinkan.');
+  const result = read(storage); if (!result.ok) return result;
+  const item = result.data.items.find((value) => value.id === itemId);
+  if (!item) return fail('broken-reference', 'Referensi Master Barang tidak ditemukan.');
+  if (!item.active) return fail('inactive-reference', 'Referensi Master Barang sudah tidak aktif.');
+  const category = categoryFor(result.data, item.categoryId);
+  if (!category || !category.active) return fail('broken-reference', 'Kategori referensi Master Barang tidak tersedia.');
+  return { ok: true, item: { id: item.id, name: item.name, categoryId: item.categoryId, category: category.name, aliases: normalizedAliases(item), status: 'Aktif' } };
+}
+
 export function addAlias(storage, actor, itemId, alias) {
   if (!standardizationPermissions.has('master-standardization.alias') || !allowed(actor, 'master-standardization.alias')) return fail('unauthorized', 'Penambahan alias tidak diizinkan.');
   const result = read(storage); if (!result.ok) return result; const current = result.data.items.find((item) => item.id === itemId); if (!current) return fail('not-found', 'Master Barang tidak ditemukan.');
