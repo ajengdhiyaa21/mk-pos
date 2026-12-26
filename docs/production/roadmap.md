@@ -83,3 +83,6 @@ Connect `/laporan-selisih` to persisted mutation and receipt data with read-only
 ### Phase D.5 — Functional Activity Log
 
 Connect `/log-aktivitas` to available persisted historical sources with read-only filtering, bounded rendering, stable deduplication, and event detail. Coverage gaps remain for historical permission changes, payment verification, some mutation draft lifecycle events, and production-grade audit persistence. Next: Phase E — Functional Dashboard.
+### Phase E — Functional Role-Based Dashboard
+
+Connect the existing Dashboard to canonical persisted sources with permission-based sections and historical date filtering. Preserve backlog items for mutation drill-down, receiving UI integration, activity coverage, payment verification limitations, browser verification, and final UAT. Next: Phase F — Frontend Functional Completion and Integration Audit.

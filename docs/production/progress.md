@@ -340,3 +340,6 @@ Implemented a read-only discrepancy report using the existing mutation and recei
 ## Phase D.5 — Functional Activity Log
 
 Implemented a read-only unified activity adapter from reliable browser-local history: Master Barang activity, Pricing history, receipt events, persisted POS sales snapshots, and mutation timestamps where available. Events are stable-id deduplicated, sorted by actual timestamp, outlet-scoped, safely escaped, and bounded to 100 rendered rows. Missing actor roles and unsupported historical sources are shown as unavailable rather than inferred. Production audit logging remains deferred; Laporan Mutasi historical drill-down remains in the integration backlog.
+## Phase E — Functional Role-Based Dashboard
+
+Implemented a permission-composed Dashboard adapter using persisted sales snapshots, mutation documents with canonical lifecycle, receipt buckets, pricing availability, and authorized sections. Static placeholder metrics and charts were replaced with actual period-aware values, outlet-scoped summaries, unit-separated quantities, current receiving attention, and empty/error-safe states. Existing dashboard visual structure is preserved. Browser interaction and final manual UAT remain pending.
