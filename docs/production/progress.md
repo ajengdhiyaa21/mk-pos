@@ -322,3 +322,9 @@ Source implementation completed for database infrastructure; database provisioni
 - Corrected subsequent receipt bucket derivation so quantities beyond an already closed shortage remain unconfirmed excess rather than being misclassified as rejected.
 - Added regression coverage for Hold/shortage history preservation and receipt eligibility. Full frontend suite: 97/97 PASS.
 - Document lifecycle transitions and receiving resolution UI remain the next unfinished Phase A unit.
+## Phase D.2 — Laporan Penjualan
+
+- Connected `/laporan-penjualan` to the persisted `mk-pos.main-preserved.sales` snapshot namespace.
+- Added verified-payment filtering, date/outlet/category/search filters, compatible-unit summaries, outlet comparison, and explicit empty/error states.
+- Automated verification: 125/125 frontend tests, JavaScript syntax, CSS build, and `git diff --check` passed.
+- Browser interaction remains pending; production backend and database remain outside scope.
