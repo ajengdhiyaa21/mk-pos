@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildActivityLog, filterActivities } from '../pages/activity-log.js';
+import { buildActivityLog, filterActivities, paginateActivities } from '../pages/activity-log.js';
 
 const sources = () => ({
   master: { activity: [{ id: 'a1', type: 'item.created', actor: 'Admin', at: '2026-12-26T08:00:00Z', after: { id: 'item-1', name: 'Dus', categoryId: 'cat-1' } }] },
@@ -40,4 +40,13 @@ test('marks missing history fields as unavailable without inferring them', () =>
 
 test('fails closed for malformed source collections', () => {
   assert.deepEqual(buildActivityLog({ master: null, pricing: null }), { ok: false, error: 'Sumber aktivitas tidak tersedia.' });
+});
+
+test('activity pagination keeps older matching events accessible', () => {
+  const activities = Array.from({ length: 125 }, (_, index) => ({ id: String(index), timestamp: `2026-12-26T00:00:00Z` }));
+  const page = paginateActivities(activities, 5, 25);
+  assert.equal(page.total, 125);
+  assert.equal(page.page, 5);
+  assert.equal(page.rows[0].id, '100');
+  assert.equal(page.rows.at(-1).id, '124');
 });
