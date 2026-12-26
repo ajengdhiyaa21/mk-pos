@@ -361,3 +361,11 @@ Implemented a permission-composed Dashboard adapter using persisted sales snapsh
 - Added persisted receipt event history in Mutasi Masuk detail without fabricated events.
 - Focused receiving/UI tests and full frontend suite: 144/144 PASS.
 - Browser verification remains NOT VERIFIED because browser automation is unavailable.
+
+# Phase F.2.2 — Receipt to Pricing Integration
+
+- Status: IMPLEMENTED — CHECKPOINT PENDING OWNER REVIEW.
+- Pricing queue remains receipt-eligibility based and excludes unresolved receipt states.
+- New price records preserve stable price identity, source mutation document/item IDs, outlet, unit, condition, and available quantity.
+- Added regression coverage for price provenance and stable record identity.
+- Fresh frontend suite: 145/145 PASS.

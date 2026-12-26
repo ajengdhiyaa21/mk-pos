@@ -96,3 +96,9 @@ Connect the existing Dashboard to canonical persisted sources with permission-ba
 
 - Inline receiving actions and persisted event history are implemented.
 - Next: F.2.2 receipt-to-Pricing integration verification, then F.2.3 Pricing-to-POS end-to-end verification.
+
+# Phase F.2.2 — Receipt to Pricing Integration
+
+- Receipt eligibility remains the only active Pricing source contract.
+- Price records now retain stable identity and source receipt/mutation provenance for POS and history.
+- Next: F.2.3 Pricing-to-POS integration and revalidation verification.
