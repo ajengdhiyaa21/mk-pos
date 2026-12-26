@@ -328,3 +328,9 @@ Source implementation completed for database infrastructure; database provisioni
 - Added verified-payment filtering, date/outlet/category/search filters, compatible-unit summaries, outlet comparison, and explicit empty/error states.
 - Automated verification: 125/125 frontend tests, JavaScript syntax, CSS build, and `git diff --check` passed.
 - Browser interaction remains pending; production backend and database remain outside scope.
+## Phase D.3 — Laporan Mutasi Antar Outlet
+
+- Connected the report page to persisted mutation documents and receipt records.
+- Added canonical lifecycle summaries, draft exclusion, receipt progress/discrepancy indicators, outlet/date/status/search filters, compatible-unit quantity summaries, storage error state, and print action.
+- Automated verification: 128/128 frontend tests, JavaScript syntax, CSS build, Go preview/router/render/handler, and `git diff --check` passed.
+- Browser interaction remains pending.

@@ -74,6 +74,6 @@ Incoming detail now preserves the complete persisted source fields currently ava
 
 ### Next handover
 
-Phase D.2 Laporan Penjualan is implemented against persisted sales snapshots with authorized outlet filtering and immutable line values. Browser UAT remains pending. Next task: D.3 Laporan Mutasi Antar Outlet.
+Phase D.2 Laporan Penjualan and D.3 Laporan Mutasi Antar Outlet are implemented against persisted snapshots/documents with authorized filtering. Browser UAT remains pending. Next task: D.4 Laporan Selisih.
 
 Phase D.1 Riwayat Penjualan is connected to persisted sales snapshots. Next executable task: implement D.2 Laporan Penjualan from the same sales namespace, then D.3 mutation report, D.4 discrepancy report, D.5 activity log, and dashboard integration. Manual UAT and browser verification remain pending for the office PC.
