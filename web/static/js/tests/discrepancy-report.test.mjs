@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildDiscrepancyReport, filterDiscrepancyRows } from '../pages/discrepancy-report.js';
+import { buildDiscrepancyReport, buildDiscrepancyDetail, filterDiscrepancyRows } from '../pages/discrepancy-report.js';
 
 const document = (overrides = {}) => ({ id: 'd1', number: 'MUT-MK3-261226-001', status: 'Dalam Penerimaan', originOutlet: 'MK3', destinationOutlet: 'MK2', shipmentAt: '2026-12-26T01:00:00Z', items: [{ id: 'i1', name: 'Dus', category: 'Dus / Duplek', quantity: 10, unit: 'kg' }], ...overrides });
 const receipt = (overrides = {}) => ({ receiptId: 'r1', sourceDocumentId: 'd1', sourceItemId: 'i1', shippedQuantity: 10, actualQuantity: 8, approvedQuantity: 5, holdQuantity: 2, rejectedQuantity: 1, openShortageQuantity: 2, resolvedShortageQuantity: 0, unconfirmedExcessQuantity: 0, unit: 'kg', itemName: 'Dus', category: 'Dus / Duplek', events: [{ id: 'e1', type: 'initial.confirmed', at: '2026-12-26T02:00:00Z', actorId: 'penerima' }], ...overrides });
@@ -38,4 +38,16 @@ test('filters discrepancy type, state, search, and preserves unit separation', (
 
 test('returns a fail-closed state for unavailable mutation data', () => {
   assert.deepEqual(buildDiscrepancyReport(null, []), { ok: false, error: 'Data mutasi tidak tersedia.' });
+});
+
+test('builds read-only discrepancy detail with ordered resolution history', () => {
+  const result = buildDiscrepancyDetail(document({ items: [{ id: 'i1', name: 'Dus', category: 'Dus / Duplek', quantity: 10, unit: 'kg', condition: 'Baik' }] }), [receipt({ events: [
+    { id: 'e2', type: 'shortage.resolved', at: '2026-12-26T04:00:00Z', actorId: 'admin', quantity: 1, reason: 'Diterima susulan' },
+    { id: 'e1', type: 'initial.confirmed', at: '2026-12-26T02:00:00Z', actorId: 'penerima', actualQuantity: 8 },
+  ] })]);
+  assert.equal(result.ok, true);
+  assert.equal(result.item.name, 'Dus');
+  assert.equal(result.item.remainingShortage, 2);
+  assert.deepEqual(result.events.map((event) => event.id), ['e1', 'e2']);
+  assert.equal(result.events[1].reason, 'Diterima susulan');
 });
