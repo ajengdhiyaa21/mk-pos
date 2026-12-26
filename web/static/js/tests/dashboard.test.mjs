@@ -38,3 +38,12 @@ test('composes dashboard sections strictly from permissions', () => {
 test('fails closed for malformed sources instead of displaying zero metrics', () => {
   assert.deepEqual(buildDashboard({ sales: null }, { permissions: ['dashboard'] }), { ok: false, error: 'Sumber Dashboard tidak tersedia.' });
 });
+
+test('scopes operational records before aggregation and exposes authorized recent activity', () => {
+  const data = sources();
+  data.mutations.push({ id: 'd3', status: 'Dalam Pengiriman', originOutlet: 'MK5', destinationOutlet: 'MK5', items: [] });
+  data.activities = [{ id: 'activity-1', timestamp: '2026-12-26T12:00:00Z', outlet: 'MK2', module: 'POS', actionLabel: 'Transaksi' }];
+  const report = buildDashboard(data, { id: 'penerima', roles: ['Penerima'], outlet: 'MK2', permissions: ['dashboard', 'mutation-in', 'activity-log'] });
+  assert.equal(report.mutations.operational, 1);
+  assert.deepEqual(report.activities.map((item) => item.id), ['activity-1']);
+});
