@@ -15,13 +15,23 @@ test('filters report rows by date, outlet, category, search, and verified paymen
 
 test('builds immutable totals, outlet comparison, and compatible unit summaries', () => {
   const report = buildSalesReport(sales, {});
-  assert.equal(report.summary.totalValue, 3000);
-  assert.equal(report.summary.transactions, 1);
-  assert.equal(report.summary.averageValue, 3000);
-  assert.deepEqual(report.summary.quantities, { kg: 2 });
+  assert.equal(report.summary.totalValue, 13000);
+  assert.equal(report.summary.transactions, 2);
+  assert.equal(report.summary.averageValue, 6500);
+  assert.deepEqual(report.summary.quantities, { kg: 2, unit: 1 });
   assert.equal(report.outlets.MK2.totalValue, 3000);
-  assert.equal(report.outlets.MK5.transactions, 0);
+  assert.equal(report.outlets.MK5.transactions, 1);
   assert.equal(report.lines[0].unit, 'kg');
+  assert.equal(report.summary.recordedValue, 13000);
+  assert.equal(report.summary.verifiedValue, 3000);
+  assert.equal(report.summary.pendingValue, 10000);
+});
+
+test('unknown payment status is recorded but never verified', () => {
+  const report = buildSalesReport([{ ...sales[0], id: 'unknown', status: 'mystery' }], {});
+  assert.equal(report.summary.recordedValue, 3000);
+  assert.equal(report.summary.verifiedValue, 0);
+  assert.equal(report.summary.unknownValue, 3000);
 });
 
 test('rejects malformed sales storage without inventing report data', () => {
