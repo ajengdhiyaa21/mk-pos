@@ -334,3 +334,6 @@ Source implementation completed for database infrastructure; database provisioni
 - Added canonical lifecycle summaries, draft exclusion, receipt progress/discrepancy indicators, outlet/date/status/search filters, compatible-unit quantity summaries, storage error state, and print action.
 - Automated verification: 128/128 frontend tests, JavaScript syntax, CSS build, Go preview/router/render/handler, and `git diff --check` passed.
 - Browser interaction remains pending.
+## Phase D.4 — Laporan Selisih
+
+Implemented a read-only discrepancy report using the existing mutation and receipt namespaces. The page derives outstanding shortage, excess, hold, rejected, resolved, and unexamined states from persisted records, separates quantity summaries by unit, supports authorized filters, printable output, and historical receipt-event detail. No operational mutation was added. The prior Laporan Mutasi drill-down limitation remains in the integration backlog. Focused discrepancy tests: 5/5 PASS at implementation checkpoint; full regression pending final verification.

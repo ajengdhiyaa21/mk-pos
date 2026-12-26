@@ -77,3 +77,6 @@ Incoming detail now preserves the complete persisted source fields currently ava
 Phase D.2 Laporan Penjualan and D.3 Laporan Mutasi Antar Outlet are implemented against persisted snapshots/documents with authorized filtering. Browser UAT remains pending. Next task: D.4 Laporan Selisih.
 
 Phase D.1 Riwayat Penjualan is connected to persisted sales snapshots. Next executable task: implement D.2 Laporan Penjualan from the same sales namespace, then D.3 mutation report, D.4 discrepancy report, D.5 activity log, and dashboard integration. Manual UAT and browser verification remain pending for the office PC.
+### Phase D.4 — Functional Discrepancy Report
+
+Connect `/laporan-selisih` to persisted mutation and receipt data with read-only discrepancy monitoring, unit-safe summaries, filtering, detail history, printing, and storage-error states. Preserve the existing Laporan Mutasi historical drill-down limitation for a later integration backlog item. Next: Phase D.5 — Log Aktivitas.
