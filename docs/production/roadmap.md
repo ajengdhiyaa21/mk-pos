@@ -108,3 +108,7 @@ Connect the existing Dashboard to canonical persisted sources with permission-ba
 - POS revalidation now has a domain-level stale-price and total-integrity guard.
 - Sales snapshots retain payment status needed by reports while preserving outlet and price record identity.
 - F.2.1–F.2.3 remain pending owner review and browser UAT.
+
+### Phase G — Final Frontend Regression and UAT Readiness
+
+Repository-level regression and cross-module verification are recorded in `frontend-e2e-verification.md`. Owner-facing manual execution is prepared in `frontend-manual-uat.md`. Browser interaction, physical printing, production authorization, database integration, and final acceptance remain deferred to manual UAT/Phase H.

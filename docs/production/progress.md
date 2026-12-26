@@ -378,3 +378,11 @@ Implemented a permission-composed Dashboard adapter using persisted sales snapsh
 - Stable price record IDs and receipt provenance flow into POS validation and sale snapshots.
 - Fresh frontend suite: 146/146 PASS.
 - Browser verification remains NOT VERIFIED.
+
+# Phase G — Final Frontend Regression and UAT Readiness
+
+- Repository integration evidence: 166/166 frontend tests PASS, including 3/3 F.5 cross-module tests.
+- Current checkpoint: `4626d7f5bbee662fa980e65027bfb572855a9487` on `production/mvp`.
+- Owner manual checklist: `docs/production/frontend-manual-uat.md`.
+- Browser E2E, physical printing, production authorization, and database persistence remain NOT VERIFIED.
+- Status: READY FOR MANUAL UAT WITH DOCUMENTED LIMITATIONS.
