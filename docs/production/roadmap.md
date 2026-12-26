@@ -80,3 +80,6 @@ Phase D.1 Riwayat Penjualan is connected to persisted sales snapshots. Next exec
 ### Phase D.4 — Functional Discrepancy Report
 
 Connect `/laporan-selisih` to persisted mutation and receipt data with read-only discrepancy monitoring, unit-safe summaries, filtering, detail history, printing, and storage-error states. Preserve the existing Laporan Mutasi historical drill-down limitation for a later integration backlog item. Next: Phase D.5 — Log Aktivitas.
+### Phase D.5 — Functional Activity Log
+
+Connect `/log-aktivitas` to available persisted historical sources with read-only filtering, bounded rendering, stable deduplication, and event detail. Coverage gaps remain for historical permission changes, payment verification, some mutation draft lifecycle events, and production-grade audit persistence. Next: Phase E — Functional Dashboard.

@@ -337,3 +337,6 @@ Source implementation completed for database infrastructure; database provisioni
 ## Phase D.4 — Laporan Selisih
 
 Implemented a read-only discrepancy report using the existing mutation and receipt namespaces. The page derives outstanding shortage, excess, hold, rejected, resolved, and unexamined states from persisted records, separates quantity summaries by unit, supports authorized filters, printable output, and historical receipt-event detail. No operational mutation was added. The prior Laporan Mutasi drill-down limitation remains in the integration backlog. Focused discrepancy tests: 5/5 PASS at implementation checkpoint; full regression pending final verification.
+## Phase D.5 — Functional Activity Log
+
+Implemented a read-only unified activity adapter from reliable browser-local history: Master Barang activity, Pricing history, receipt events, persisted POS sales snapshots, and mutation timestamps where available. Events are stable-id deduplicated, sorted by actual timestamp, outlet-scoped, safely escaped, and bounded to 100 rendered rows. Missing actor roles and unsupported historical sources are shown as unavailable rather than inferred. Production audit logging remains deferred; Laporan Mutasi historical drill-down remains in the integration backlog.
