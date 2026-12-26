@@ -36,6 +36,99 @@
   border-color: transparent !important;
 }
 
+/* Shared visual rhythm for operational tables and form controls. */
+[data-incoming-table] tr,
+[data-mutation-rows] tr,
+[data-pricing-table] tr,
+[data-pricing-correction] tr,
+[data-pricing-history] tr,
+[data-activity-rows] tr {
+  min-height: 52px;
+}
+
+[data-incoming-table] td,
+[data-mutation-rows] td,
+[data-pricing-table] td,
+[data-pricing-correction] td,
+[data-pricing-history] td,
+[data-activity-rows] td {
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+[data-incoming-table] button,
+[data-mutation-rows] button,
+[data-pricing-table] button,
+[data-pricing-correction] button,
+[data-pricing-history] button,
+[data-activity-rows] button {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .375rem;
+  white-space: nowrap;
+}
+
+#pos-checkout input,
+#pos-checkout select,
+#pos-checkout button {
+  min-height: 40px;
+}
+
+#pos-checkout [data-pos-customer],
+#pos-checkout [data-pos-cash] {
+  border-color: #e2e8f0;
+  outline: none;
+}
+
+#pos-checkout [data-pos-customer]:focus,
+#pos-checkout [data-pos-cash]:focus {
+  border-color: #fb923c;
+  box-shadow: 0 0 0 2px rgb(255 237 213 / .9);
+}
+
+#pos-checkout [data-pos="method"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  width: 100%;
+}
+
+#pos-checkout [data-pos="method"] svg,
+#pos-checkout [data-pos="remove"] svg,
+#pos-checkout [data-pos="quantity"] svg {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+}
+
+#pos-checkout [data-pos="remove"] {
+  display: inline-grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+#pos-checkout [data-pos="quantity"] {
+  display: inline-grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+}
+
+dialog {
+  margin: auto;
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+}
+
+dialog::backdrop {
+  background: rgb(15 23 42 / .42);
+}
+
 @media print {
   body * {
     visibility: hidden !important;
